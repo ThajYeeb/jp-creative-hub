@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Language Generator Tool – Sentence Builder & Grammar Checker</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #fff;
+    --accent: #1F4E79;
+    --accent2: #2E75B6;
+    --accent-soft: #e8eef4;
+    --text: #222;
+    --muted: #555;
+    --ok-bg: #e8f5e9;
+    --ok-border: #2e7d32;
+    --warn-bg: #fff8e1;
+    --warn-border: #f57c00;
+    --err-bg: #ffebee;
+    --err-border: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    line-height: 1.5;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1 { color: var(--accent); font-size: 1.65rem; margin: 0 0 4px 0; }
+  h2 { color: var(--accent); font-size: 1.2rem; border-bottom: 2px solid var(--accent2); padding-bottom: 6px; margin-top: 0; }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0; margin-bottom: 14px; }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, input[type="text"], textarea {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--accent2);
+    border-color: var(--accent2);
+  }
+  button, .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover, .btn:hover { background: var(--accent2); }
+  button.secondary {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  button.secondary:hover { background: #d5e2ef; }
+  button.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent2);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 180px;
+    text-align: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(31,78,121,0.28);
+  }
+  .prompt-box {
+    background: #f0f4f8;
+    border-left: 4px solid var(--accent2);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .prompt-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .prompt-en {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .prompt-pattern {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .sentence-well {
+    min-height: 62px;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #fcfdff;
+    margin-bottom: 12px;
+  }
+  .well-placeholder {
+    color: #94a3b8;
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+  .tile-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .tile {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #b8cce0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.02rem;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+  }
+  .tile small {
+    font-weight: 400;
+    font-size: 0.74rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .tile:hover {
+    background: #d8e5f2;
+    transform: translateY(-1px);
+  }
+  .tile.used {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .tile.in-well {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tile.in-well small {
+    color: #dbeafe;
+  }
+  .feedback {
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 14px;
+    display: none;
+  }
+  .feedback.ok {
+    display: block;
+    background: var(--ok-bg);
+    border-left: 5px solid var(--ok-border);
+  }
+  .feedback.warn {
+    display: block;
+    background: var(--warn-bg);
+    border-left: 5px solid var(--warn-border);
+  }
+  .feedback.err {
+    display: block;
+    background: var(--err-bg);
+    border-left: 5px solid var(--err-border);
+  }
+  .feedback h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.05rem;
+  }
+  .gloss-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .gloss-chip {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .gloss-chip strong { color: var(--accent); display: block; font-size: 0.96rem; }
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .slot-col {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .slot-col h4 {
+    margin: 0 0 6px 0;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+  }
+  .slot-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 4px 0;
+    padding: 6px 8px;
+    font-size: 0.88rem;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    font-weight: 600;
+  }
+  .slot-opt.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .stats-pill {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .hidden { display: none !important; }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .input-row input[type="text"] {
+    flex: 1;
+    min-width: 240px;
+    font-size: 1.08rem;
+  }
+  .note {
+    font-size: 0.9rem;
+    color: #444;
+    background: #fff8e1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  table.ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-top: 8px;
+  }
+  table.ref-table th, table.ref-table td {
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    padding: 7px 8px;
+  }
+  table.ref-table th { color: var(--accent); background: #f0f4f8; }
+
+  .lang-switch { display: inline-flex; background: #e2e8f0; border-radius: 999px; padding: 3px; gap: 2px; }
+  .lang-btn { background: transparent; color: #334155; border: none; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .lang-btn.active { background: var(--accent); color: #fff; }
+  .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .nav-link { font-size: 0.9rem; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .nav-link:hover { text-decoration: underline; }
+
+
+  .sync-bar {
+    background: linear-gradient(135deg, #f0f6fc 0%, #e6f0fa 100%);
+    border: 1.5px solid #b8cce0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(31,78,121,0.06);
+  }
+  .sync-bar-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .sync-title {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ok-bg);
+    color: var(--ok-border);
+    border: 1px solid #a5d6a7;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .sync-badge.offline {
+    background: #fff8e1;
+    color: #e65100;
+    border-color: #ffe082;
+  }
+  .sync-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .sync-controls input[type="text"] {
+    width: 155px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 7px 10px;
+    font-size: 0.95rem;
+  }
+  .sync-controls select {
+    padding: 7px 10px;
+    font-size: 0.92rem;
+    max-width: 260px;
+  }
+  .sync-controls button {
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+  .custom-words-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0 14px 0;
+  }
+  .custom-words-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .custom-word-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .custom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.88rem;
+  }
+  .custom-chip strong { color: var(--accent); }
+  .custom-chip button.del-word {
+    background: transparent;
+    color: #c62828;
+    border: none;
+    padding: 0 4px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .custom-chip button.del-word:hover { color: #b71c1c; background: #ffebee; border-radius: 4px; }
+
+
+  /* Shared Light / Dark Mode Theme Overrides */
+  html[data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #60a5fa;
+    --accent2: #3b82f6;
+    --accent-soft: #1e3a5f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --male-bg: #1e3a8a;
+    --male-border: #3b82f6;
+    --male-text: #bfdbfe;
+    --fem-bg: #831843;
+    --fem-border: #ec4899;
+    --fem-text: #fbcfe8;
+    --ok-bg: #064e3b;
+    --ok-border: #10b981;
+    --warn-bg: #451a03;
+    --warn-border: #f59e0b;
+    --err-bg: #450a0a;
+    --err-border: #ef4444;
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .sound-card,
+  html[data-theme="dark"] .flashcard {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35) !important;
+  }
+  html[data-theme="dark"] .lang-switch { background: #334155 !important; }
+  html[data-theme="dark"] .lang-btn { color: #cbd5e1 !important; }
+  html[data-theme="dark"] .lang-btn.active { background: #2563eb !important; color: #fff !important; }
+  html[data-theme="dark"] .tone,
+  html[data-theme="dark"] .sc-example,
+  html[data-theme="dark"] .gloss-grid,
+  html[data-theme="dark"] .preview-strip,
+  html[data-theme="dark"] .visual-box,
+  html[data-theme="dark"] .speed-box,
+  html[data-theme="dark"] .sentence-box,
+  html[data-theme="dark"] .slot-col,
+  html[data-theme="dark"] .pair span,
+  html[data-theme="dark"] .sc-glyph {
+    background: #0f172a !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .sc-ipa,
+  html[data-theme="dark"] .pill,
+  html[data-theme="dark"] .tab-btn:not(.active),
+  html[data-theme="dark"] button.secondary,
+  html[data-theme="dark"] .btn-outline:not(.active),
+  html[data-theme="dark"] .nav-links a:not(.active),
+  html[data-theme="dark"] .quiz-btn:not(.correct):not(.wrong) {
+    background: #334155 !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  html[data-theme="dark"] .formula-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    border-color: #3b82f6 !important;
+    color: #e2e8f0 !important;
+  }
+  html[data-theme="dark"] .formula-banner div { color: #cbd5e1 !important; }
+  html[data-theme="dark"] .f-chip {
+    background: #0f172a !important;
+    color: #93c5fd !important;
+    border-color: #3b82f6 !important;
+  }
+  html[data-theme="dark"] .note,
+  html[data-theme="dark"] .studio-panel,
+  html[data-theme="dark"] .studio-card-controls {
+    background: #2e2310 !important;
+    color: #fde68a !important;
+    border-color: #b45309 !important;
+  }
+  html[data-theme="dark"] .studio-panel strong,
+  html[data-theme="dark"] .studio-panel div,
+  html[data-theme="dark"] .studio-card-controls span {
+    color: #fde68a !important;
+  }
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+  }
+  html[data-theme="dark"] table,
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td {
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+  html[data-theme="dark"] th { background: #0f172a !important; }
+  html[data-theme="dark"] tr:nth-child(even) { background: rgba(255,255,255,0.03) !important; }
+  html[data-theme="dark"] .meaning-main,
+  html[data-theme="dark"] .sc-tip,
+  html[data-theme="dark"] .research,
+  html[data-theme="dark"] p {
+    color: #cbd5e1 !important;
+  }
+  html[data-theme="dark"] .play-btn.both-btn {
+    background: #064e3b !important;
+    color: #a7f3d0 !important;
+    border-color: #059669 !important;
+  }
+  .theme-toggle-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+  }
+  .theme-toggle-btn:hover { background: #cbd5e1; }
+  html[data-theme="dark"] .theme-toggle-btn {
+    background: #334155 !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+
+</style>
+
+<script>
+(function(){
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+      btn.innerHTML = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+      btn.title = t === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    }
+  }
+  window.toggleHmongTheme = function() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('hmong_theme', next); } catch(e) {}
+    applyTheme(next);
+  };
+  var saved = 'light';
+  try {
+    saved = localStorage.getItem('hmong_theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch(e) {}
+  applyTheme(saved);
+  document.addEventListener('DOMContentLoaded', function() { applyTheme(saved); });
+})();
+</script>
+
+</head>
+<body>
+
+<div class="nav-bar">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <a class="nav-link" href="./index.html" id="backHubLink">← Back to Course Practice Hub</a>
+    <a class="nav-link" href="./Hmong_Flashcards.html" id="openFlashcardsTopBtn" style="background:var(--accent);color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;text-decoration:none;">🃏 Visual Flashcards →</a>
+  </div>
+  <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleHmongTheme()">🌙 Dark</button><div class="lang-switch" role="group" aria-label="Instruction Language">
+    <button class="lang-btn active" id="uiBtnEn" onclick="setUILang('en')">English</button>
+    <button class="lang-btn" id="uiBtnVi" onclick="setUILang('vi')">Tiếng Việt</button>
+    <button class="lang-btn" id="uiBtnKo" onclick="setUILang('ko')">한국어</button>
+    <button class="lang-btn" id="uiBtnJa" onclick="setUILang('ja')">日本語</button>
+  </div></div>
+</div>
+
+<div class="sync-bar" id="studentSyncBar">
+  <div class="sync-bar-header">
+    <div class="sync-title" id="syncBarTitle">
+      <span>☁️ Student Code &amp; Personal Vocabulary Sync</span>
+    </div>
+    <div>
+      <span class="sync-badge hidden" id="connectedStudentBadge"></span>
+      <span style="font-size:0.82rem;color:var(--muted);margin-left:6px;" id="cloudSyncStateText"></span>
+    </div>
+  </div>
+  <div class="sync-controls">
+    <input type="text" id="studentCodeInput" placeholder="Enter your code (e.g. HMOOB-01)" maxlength="24" aria-label="Student Code" style="width:230px;">
+    <button id="connectCodeBtn">Load / Connect Code</button>
+    <button class="secondary" id="openVocabDrawerBtn" type="button">My Saved Words (0)</button>
+    <a href="./Hmong_Flashcards.html?deck=custom" id="studyMyWordsFcBtn" style="display:inline-flex;align-items:center;background:#0d9488;color:#fff;text-decoration:none;padding:8px 13px;border-radius:8px;font-weight:700;font-size:0.88rem;">🃏 Study Flashcards</a>
+  </div>
+  <div id="syncBarSubnote" style="font-size:0.82rem;color:var(--muted);margin-top:6px;">
+    Enter your personal Student Code (e.g. HMOOB-01) so your custom vocabulary stays saved across browsers and devices.
+  </div>
+</div>
+
+<div class="card">
+  <div class="top-bar">
+    <div>
+      <h1>Universal Language Generator Tool</h1>
+      <p class="subtitle">Sentence Builder &amp; Diagnostic Grammar Checker — 10-Day Course Practice Suite</p>
+    </div>
+    <div class="control-group">
+      <span class="stats-pill" id="scoreDisplay">Solved: 0 | Streak: 0</span>
+      <button class="secondary" id="resetStatsBtn" title="Reset progress">Reset</button>
+    </div>
+  </div>
+
+  <div class="control-group" style="margin-top:8px;">
+    <label for="langSelect"><strong id="langPackLabel">Language Pack:</strong></label>
+    <select id="langSelect">
+      <option value="hmong">White Hmong (RPA) – 10-Day Course</option>
+      <option value="spanish">Spanish – Core SVO &amp; Questions (Demo Pack)</option>
+    </select>
+
+    <label for="categorySelect"><strong id="lessonPatternLabel">Lesson Pattern:</strong></label>
+    <select id="categorySelect">
+      <option value="all">All Course Patterns</option>
+      <option value="svo">Core SVO (Subject + Verb + Object)</option>
+      <option value="negation">Negation (tsis / no before verb)</option>
+      <option value="tense">Tense &amp; Aspect (yuav / tau / tab tom)</option>
+      <option value="yn_question">Yes / No Questions (puas)</option>
+      <option value="wh_question">Content Questions (dab tsi / qhov twg / leej twg)</option>
+      <option value="classifier">Classifiers &amp; Numbers (ib tug / ob phau / peb lub)</option>
+      <option value="ministry">Everyday &amp; Ministry Expressions</option>
+    </select>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tiles">1. Word-Tile Sentence Builder</button>
+  <button class="tab-btn" data-tab="typing">2. Free-Typing Sentence Checker</button>
+  <button class="tab-btn" data-tab="matrix">3. Universal Slot Generator</button>
+</div>
+
+<!-- MODE 1: WORD-TILE SENTENCE BUILDER -->
+<div class="card" id="tab-tiles">
+  <h2 id="mode1Title">Word-Tile Sentence Builder</h2>
+  <p id="mode1Desc" style="margin-top:0;color:var(--muted);">Tap the tiles in the right grammatical order to build the target sentence. Watch out for distractor tiles with wrong tones or particles!</p>
+
+  <div class="prompt-box">
+    <div class="prompt-label" id="tilePatternLabel">Pattern</div>
+    <div class="prompt-en" id="tilePromptEn">Loading...</div>
+    <div class="prompt-pattern" id="tileFormula">Formula: Subject + Verb + Object</div>
+  </div>
+
+  <div><strong id="yourSentenceLabel">Your Sentence:</strong></div>
+  <div class="sentence-well" id="sentenceWell">
+    <span class="well-placeholder">Tap word tiles below to assemble your sentence…</span>
+  </div>
+
+  <div><strong id="wordBankLabel">Word Bank (tap to add):</strong></div>
+  <div class="tile-bank" id="tileBank"></div>
+
+  <div class="control-group" style="margin-top:12px;">
+    <button id="checkTilesBtn">Check Sentence</button>
+    <button class="secondary" id="clearTilesBtn">Clear</button>
+    <button class="secondary" id="hintTilesBtn">Show Hint</button>
+    <button class="ghost" id="nextTilesBtn">Next Prompt →</button>
+  </div>
+
+  <div class="feedback" id="tileFeedback"></div>
+</div>
+
+<!-- MODE 2: FREE-TYPING SENTENCE CHECKER -->
+<div class="card hidden" id="tab-typing">
+  <h2 id="mode2Title">Free-Typing Sentence &amp; Grammar Checker</h2>
+  <p id="mode2Desc" style="margin-top:0;color:var(--muted);">Type the translation for the prompt below, <strong>or type any sentence of your own</strong> using the course vocabulary to test whether its word order, tone letters, and classifiers are valid.</p>
+
+  <div class="prompt-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div class="prompt-label" id="typePatternLabel">Target Challenge (Optional)</div>
+        <div class="prompt-en" id="typePromptEn">Are you doing well?</div>
+        <div class="prompt-pattern" id="typeFormula">Formula: Subject + puas + Verb + Modifier</div>
+      </div>
+      <div class="control-group">
+        <button class="secondary" id="newTypePromptBtn">Next Target →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="freeInput" placeholder="Type a Hmong sentence (e.g., Koj puas nyob zoo or Kuv xav kawm lus Hmoob)…" autocomplete="off" spellcheck="false">
+    <button id="checkFreeBtn">Check My Sentence</button>
+    <button class="secondary" id="checkFreeAnyBtn" title="Validate grammar of any custom sentence without comparing to the target prompt">Test Custom Sentence</button>
+  </div>
+
+  <div class="control-group" style="margin-top:6px;">
+    <span id="quickExamplesLabel" style="font-size:0.86rem;color:var(--muted);">Quick test examples (tap to fill):</span>
+    <button class="secondary" style="padding:5px 10px;font-size:0.82rem;" data-sample="Koj puas nyob zoo">Koj puas nyob zoo (Valid)</button>
+    <button class="secondary" style="padding:5px 10px;font-size:0.82rem;" data-sample="Kuv mus tsis tsev">Kuv mus tsis tsev (Order Error)</button>
+    <button class="secondary" style="padding:5px 10px;font-size:0.82rem;" data-sample="Kuv xav kawm lus Hmob">Kuv xav kawm lus Hmob (Tone Typo)</button>
+    <button class="secondary" style="padding:5px 10px;font-size:0.82rem;" data-sample="Kuv pom ib tus dev">Kuv pom ib tus dev (Sandhi Rule)</button>
+  </div>
+
+  <div class="feedback" id="freeFeedback"></div>
+
+  <div class="note" id="diagNoteBox">
+    <strong>What the Diagnostic Engine checks:</strong>
+    <ul style="margin:6px 0 0 0;padding-left:20px;">
+      <li><strong>Slot Order:</strong> <code>Subject + [Time/Aspect: yuav / tau / tab tom] + [Question: puas] + [Negation: tsis] + Verb + [Object / Classifier Phrase / Question Word]</code></li>
+      <li><strong>RPA Tone Precision:</strong> Detects near-miss tone letters (e.g. <em>nyob zo</em> vs <em>nyob zoo</em>, <em>kuv</em> vs <em>kub</em>, <em>hmoob</em> vs <em>hmob</em>).</li>
+      <li><strong>Classifier &amp; Tone Sandhi:</strong> Checks <code>Number + Classifier + Noun</code> order and reminds you when <em>tus</em> changes to <em>tug</em> after <em>ib, ob, peb</em> (e.g., <em>ib tug phooj ywg</em>).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- MODE 3: UNIVERSAL SLOT GENERATOR -->
+<div class="card hidden" id="tab-matrix">
+  <h2 id="mode3Title">Universal Slot Matrix Generator</h2>
+  <p id="mode3Desc" style="margin-top:0;color:var(--muted);">Click one item in each column to generate hundreds of grammatically valid sentences and see how Hmong sentence slots fit together.</p>
+
+  <div class="prompt-box">
+    <div class="prompt-label" id="liveMatrixLabel">Live Generated Sentence</div>
+    <div class="prompt-en" id="matrixOutputHm" style="color:var(--accent);font-size:1.35rem;">Kuv xav kawm lus Hmoob.</div>
+    <div id="matrixOutputEn" style="font-weight:600;color:#334155;">I want to learn Hmong.</div>
+    <div class="prompt-pattern" id="matrixOutputGloss" style="margin-top:4px;"></div>
+  </div>
+
+  <div class="slot-grid" id="slotGrid"></div>
+
+  <div class="control-group" style="margin-top:12px;">
+    <button id="sendMatrixToCheckerBtn">Send to Free-Typing Checker</button>
+    <button class="secondary" id="randomMatrixBtn">Randomize Slots</button>
+  </div>
+</div>
+
+<!-- VOCABULARY & CUSTOM PACK REFERENCE -->
+<div class="card">
+  <details id="vocabBuilderDetails" open>
+    <summary id="vocabBuilderSummary" style="cursor:pointer;font-weight:700;color:var(--accent);font-size:1.05rem;">
+      Course Grammar Reference &amp; Custom Vocabulary Builder (Click to Expand)
+    </summary>
+    <div style="margin-top:12px;">
+      <p id="vocabBuilderIntro" style="margin-top:0;">Add your own words from each day of the 10-day course so the Free-Typing Checker recognizes them automatically and saves them to your Student Code:</p>
+      <div class="input-row">
+        <input type="text" id="newWordHm" placeholder="Hmong word (e.g., phooj ywg)" style="min-width:140px;">
+        <select id="newWordRole">
+          <option value="subj">Subject / Pronoun</option>
+          <option value="verb">Verb</option>
+          <option value="obj" selected>Object / Noun</option>
+          <option value="place">Place</option>
+          <option value="adj">Adjective / Adverb</option>
+        </select>
+        <input type="text" id="newWordEn" placeholder="English / Tiếng Việt meaning (e.g., friend / bạn)" style="min-width:180px;">
+        <button id="addWordBtn">Add Word</button>
+      </div>
+      <div id="customWordStatus" style="font-size:0.88rem;color:var(--ok-border);margin-bottom:8px;"></div>
+
+      <div class="custom-words-box">
+        <div class="custom-words-header">
+          <strong id="savedWordsHeading" style="color:var(--accent);font-size:0.94rem;">My Personal Course Words (0)</strong>
+          <div class="control-group">
+            <button class="secondary" id="syncNowBtn" type="button" style="padding:6px 11px;font-size:0.82rem;">☁️ Sync Now</button>
+            <button class="secondary" id="exportWordsBtn" type="button" style="padding:6px 11px;font-size:0.82rem;">⬇ Export Backup (.json)</button>
+            <button class="secondary" id="importWordsBtn" type="button" style="padding:6px 11px;font-size:0.82rem;">⬆ Import Backup (.json)</button>
+            <input type="file" id="importWordsFile" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+        <div id="customWordsList" class="custom-word-chips">
+          <span style="font-size:0.86rem;color:var(--muted);" id="noCustomWordsMsg">No custom words added yet. Add words above or connect your Student Code!</span>
+        </div>
+      </div>
+
+      <table class="ref-table" id="refTable">
+        <thead>
+          <tr>
+            <th>Slot Order</th>
+            <th>Role</th>
+            <th>White Hmong (RPA) Examples</th>
+            <th>Grammar Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Subject</td>
+            <td>Pronoun / Noun</td>
+            <td><a href="./Hmong_Flashcards.html?word=kuv" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for kuv"><code>kuv</code></a> (I), <a href="./Hmong_Flashcards.html?word=koj" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for koj"><code>koj</code></a> (you), <a href="./Hmong_Flashcards.html?word=nws" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for nws"><code>nws</code></a> (he/she), <a href="./Hmong_Flashcards.html?word=peb" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for peb"><code>peb</code></a> (we), <a href="./Hmong_Flashcards.html?word=nej" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for nej"><code>nej</code></a> (you pl.), <a href="./Hmong_Flashcards.html?word=lawv" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for lawv"><code>lawv</code></a> (they)</td>
+            <td>Starts the clause (SVO order).</td>
+          </tr>
+          <tr>
+            <td>2. Tense / Aspect</td>
+            <td>Time Marker</td>
+            <td><a href="./Hmong_Flashcards.html?word=yuav" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for yuav"><code>yuav</code></a> (will), <a href="./Hmong_Flashcards.html?word=tau" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for tau"><code>tau</code></a> (did/got), <a href="./Hmong_Flashcards.html?word=tab tom" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for tab tom"><code>tab tom</code></a> (currently -ing)</td>
+            <td>Placed after Subject, before <a href="./Hmong_Flashcards.html?word=puas" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for puas"><code>puas</code></a> / <a href="./Hmong_Flashcards.html?word=tsis" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for tsis"><code>tsis</code></a> / Verb.</td>
+          </tr>
+          <tr>
+            <td>3. Question</td>
+            <td>Yes/No Particle</td>
+            <td><a href="./Hmong_Flashcards.html?word=puas" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for puas"><code>puas</code></a> (do/does/is/are?)</td>
+            <td>Placed directly before the verb (or before <a href="./Hmong_Flashcards.html?word=tsis" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for tsis"><code>tsis</code></a> / modal).</td>
+          </tr>
+          <tr>
+            <td>4. Negation</td>
+            <td>Negative Particle</td>
+            <td><a href="./Hmong_Flashcards.html?word=tsis" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for tsis"><code>tsis</code></a> (not / do not)</td>
+            <td>Placed right before the verb: <a href="./Hmong_Flashcards.html?word=Kuv tsis paub" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for Kuv tsis paub"><code>Kuv tsis paub</code></a>.</td>
+          </tr>
+          <tr>
+            <td>5. Verb Chain</td>
+            <td>Modal + Main Verb</td>
+            <td><a href="./Hmong_Flashcards.html?word=xav" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for xav"><code>xav</code></a> (want), <a href="./Hmong_Flashcards.html?word=nyiam" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for nyiam"><code>nyiam</code></a> (like), <a href="./Hmong_Flashcards.html?word=kawm" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for kawm"><code>kawm</code></a> (learn), <a href="./Hmong_Flashcards.html?word=hais" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for hais"><code>hais</code></a> (speak), <a href="./Hmong_Flashcards.html?word=mus" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for mus"><code>mus</code></a> (go), <a href="./Hmong_Flashcards.html?word=nyob" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for nyob"><code>nyob</code></a> (live/be), <a href="./Hmong_Flashcards.html?word=pab" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for pab"><code>pab</code></a> (help), <a href="./Hmong_Flashcards.html?word=nyeem" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for nyeem"><code>nyeem</code></a> (read), <a href="./Hmong_Flashcards.html?word=pom" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for pom"><code>pom</code></a> (see)</td>
+            <td>Verbs never conjugate for tense or person.</td>
+          </tr>
+          <tr>
+            <td>6. Object / Tail</td>
+            <td>Noun / Classifier / Wh-word</td>
+            <td><a href="./Hmong_Flashcards.html?word=lus Hmoob" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for lus Hmoob"><code>lus Hmoob</code></a>, <a href="./Hmong_Flashcards.html?word=ib tug phooj ywg" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for ib tug phooj ywg"><code>ib tug phooj ywg</code></a>, <a href="./Hmong_Flashcards.html?word=ob phau ntawv" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for ob phau ntawv"><code>ob phau ntawv</code></a>, <a href="./Hmong_Flashcards.html?word=dab tsi" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for dab tsi"><code>dab tsi</code></a> (what), <a href="./Hmong_Flashcards.html?word=qhov twg" style="color:var(--accent);text-decoration:underline;font-weight:600;" title="Open visual flashcard for qhov twg"><code>qhov twg</code></a> (where)</td>
+            <td>Classifiers follow <code>Number + Classifier + Noun</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<!-- EXPANDED THEOCRATIC VOCABULARY REFERENCE (51 TERMS - wol.jw.org/hmn) -->
+<div class="card">
+  <details id="theocraticRefDetails">
+    <summary id="theocraticRefSummary" style="cursor:pointer;font-weight:700;color:var(--accent);font-size:1.05rem;">
+      📖 Expanded Theocratic Vocabulary Reference (51 Terms — wol.jw.org/hmn)
+    </summary>
+    <div style="margin-top:12px;">
+      <p id="theocraticRefIntro" style="margin-top:0;color:var(--muted);font-size:0.92rem;">
+        Compiled from recent Daily Bible Reading &amp; Watchtower study articles on <code>wol.jw.org/hmn</code> with standard Vietnamese, Korean, and Japanese theocratic equivalents. Filter below or click <strong>+ Add to My Words</strong> to save any term to your Student Code:
+      </p>
+      <div class="input-row" style="align-items:center;">
+        <input type="text" id="theoSearchInput" placeholder="Search 51 theocratic terms (e.g., Nceeg Vaj, Phòng Nước Trời, Pioneer, 王国会館)…" style="flex:1;min-width:220px;">
+        <button class="secondary" id="addAllTheoBtn" type="button" style="white-space:nowrap;">+ Add All 51 Terms to My Words</button>
+      </div>
+      <div style="overflow-x:auto;max-height:460px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;margin-top:8px;">
+        <table class="ref-table" id="theoTable" style="margin-top:0;">
+          <thead id="theoTableHead" style="position:sticky;top:0;z-index:1;">
+            <tr>
+              <th>#</th>
+              <th>Hmong (RPA)</th>
+              <th>English</th>
+              <th>Tiếng Việt (JW)</th>
+              <th>한국어 / 日本語</th>
+              <th>Role / Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="theoTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+const PACKS = {
+  hmong: {
+    name: "White Hmong (RPA)",
+    lexicon: [
+      { w: "kuv", role: "subj", en: "I / me", tone: "v (mid-rising)" },
+      { w: "koj", role: "subj", en: "you (sg.)", tone: "j (high-falling)" },
+      { w: "nws", role: "subj", en: "he / she / it", tone: "s (low)" },
+      { w: "peb", role: "subj", en: "we / us", tone: "b (high)" },
+      { w: "nej", role: "subj", en: "you (plural)", tone: "j (high-falling)" },
+      { w: "lawv", role: "subj", en: "they / them", tone: "v (mid-rising)" },
+      { w: "yuav", role: "tense", en: "will (future)", tone: "v (mid-rising)" },
+      { w: "tau", role: "tense", en: "did / achieved (past)", tone: "unmarked (mid)" },
+      { w: "tab tom", role: "tense", en: "is currently (-ing)", tone: "b + m" },
+      { w: "puas", role: "qpart", en: "yes/no question marker", tone: "s (low)" },
+      { w: "tsis", role: "neg", en: "not", tone: "s (low)" },
+      { w: "xav", role: "modal", en: "want to", tone: "v (mid-rising)" },
+      { w: "nyiam", role: "modal", en: "like to", tone: "m (low creaky)" },
+      { w: "nyob", role: "verb", en: "live / stay / be at", tone: "b (high)" },
+      { w: "mus", role: "verb", en: "go", tone: "s (low)" },
+      { w: "kawm", role: "verb", en: "learn / study", tone: "m (low creaky)" },
+      { w: "hais", role: "verb", en: "speak / say", tone: "s (low)" },
+      { w: "paub", role: "verb", en: "know", tone: "b (high)" },
+      { w: "pom", role: "verb", en: "see", tone: "m (low creaky)" },
+      { w: "pab", role: "verb", en: "help", tone: "b (high)" },
+      { w: "nyeem", role: "verb", en: "read", tone: "m (low creaky)" },
+      { w: "noj", role: "verb", en: "eat", tone: "j (high-falling)" },
+      { w: "haus", role: "verb", en: "drink", tone: "s (low)" },
+      { w: "ua", role: "verb", en: "do / make", tone: "unmarked (mid)" },
+      { w: "hu", role: "verb", en: "call / be named", tone: "unmarked (mid)" },
+      { w: "thov", role: "polite", en: "please / request", tone: "v (mid-rising)" },
+      { w: "zoo", role: "adj", en: "good / well", tone: "unmarked (mid)" },
+      { w: "lus hmoob", role: "obj", en: "Hmong language", tone: "s + b" },
+      { w: "lus", role: "obj", en: "language / word", tone: "s (low)" },
+      { w: "hmoob", role: "obj", en: "Hmong", tone: "b (high)" },
+      { w: "ntawv", role: "obj", en: "book / paper / letter", tone: "v (mid-rising)" },
+      { w: "phau ntawv", role: "obj", en: "the book", tone: "mid + v" },
+      { w: "tsev", role: "place", en: "house / home", tone: "v (mid-rising)" },
+      { w: "mov", role: "obj", en: "rice / food", tone: "v (mid-rising)" },
+      { w: "dej", role: "obj", en: "water", tone: "j (high-falling)" },
+      { w: "dev", role: "obj", en: "dog", tone: "v (mid-rising)" },
+      { w: "phooj ywg", role: "obj", en: "friend", tone: "j + g" },
+      { w: "vajtswv", role: "subj", en: "God", tone: "v (mid-rising)" },
+      { w: "yehauvas", role: "obj", en: "Jehovah", tone: "s (low)" },
+      { w: "ib", role: "num", en: "one (1)", tone: "b (high)" },
+      { w: "ob", role: "num", en: "two (2)", tone: "b (high)" },
+      { w: "peb", role: "num", en: "three (3)", tone: "b (high)" },
+      { w: "tus", role: "clf", en: "classifier (animate / long things)", tone: "s (low)" },
+      { w: "tug", role: "clf", en: "classifier (sandhi form of tus after ib/ob/peb)", tone: "g (breathy)" },
+      { w: "lub", role: "clf", en: "classifier (round / bulky / house)", tone: "b (high)" },
+      { w: "phau", role: "clf", en: "classifier (books)", tone: "unmarked (mid)" },
+      { w: "dab tsi", role: "wh", en: "what?", tone: "b + unmarked" },
+      { w: "qhov twg", role: "wh", en: "where?", tone: "v + g" },
+      { w: "leej twg", role: "wh", en: "who?", tone: "j + g" }
+    ],
+    sentences: [
+      {
+        cat: "yn_question",
+        en: "Are you doing well?",
+        hm: ["Koj", "puas", "nyob", "zoo"],
+        distractors: ["tsis", "zo", "kuv"],
+        formula: "Subject (Koj) + Question (puas) + Verb (nyob) + Adverb (zoo)",
+        hint: "Put 'puas' directly before the verb 'nyob'."
+      },
+      {
+        cat: "svo",
+        en: "I want to learn the Hmong language.",
+        hm: ["Kuv", "xav", "kawm", "lus", "Hmoob"],
+        distractors: ["puas", "Hmob", "koj"],
+        formula: "Subject (Kuv) + Modal (xav) + Verb (kawm) + Object (lus Hmoob)",
+        hint: "Start with 'Kuv xav kawm', then 'lus Hmoob' (with double 'oo' and final 'b')."
+      },
+      {
+        cat: "negation",
+        en: "I do not know.",
+        hm: ["Kuv", "tsis", "paub"],
+        distractors: ["puas", "pab", "koj"],
+        formula: "Subject (Kuv) + Negation (tsis) + Verb (paub)",
+        hint: "'tsis' goes right before 'paub' (to know — don't confuse with 'pab' = help)."
+      },
+      {
+        cat: "negation",
+        en: "He/she is not going home.",
+        hm: ["Nws", "tsis", "mus", "tsev"],
+        distractors: ["puas", "nyob", "kuv"],
+        formula: "Subject (Nws) + Negation (tsis) + Verb (mus) + Place (tsev)",
+        hint: "Negation 'tsis' must come before the verb 'mus'."
+      },
+      {
+        cat: "tense",
+        en: "We will read the book.",
+        hm: ["Peb", "yuav", "nyeem", "phau", "ntawv"],
+        distractors: ["tau", "tsis", "lub"],
+        formula: "Subject (Peb) + Future (yuav) + Verb (nyeem) + Classifier (phau) + Noun (ntawv)",
+        hint: "Use 'yuav' for future tense and 'phau' as the classifier for books."
+      },
+      {
+        cat: "tense",
+        en: "I ate rice / food.",
+        hm: ["Kuv", "tau", "noj", "mov"],
+        distractors: ["yuav", "haus", "dej"],
+        formula: "Subject (Kuv) + Past (tau) + Verb (noj) + Object (mov)",
+        hint: "Use 'tau' before the verb 'noj' to show completed action."
+      },
+      {
+        cat: "yn_question",
+        en: "Do you speak Hmong?",
+        hm: ["Koj", "puas", "hais", "lus", "Hmoob"],
+        distractors: ["tsis", "kawm", "kuv"],
+        formula: "Subject (Koj) + Question (puas) + Verb (hais) + Object (lus Hmoob)",
+        hint: "Use 'puas' before 'hais' (to speak)."
+      },
+      {
+        cat: "wh_question",
+        en: "Where do you live?",
+        hm: ["Koj", "nyob", "qhov", "twg"],
+        distractors: ["puas", "dab", "tsi"],
+        formula: "Subject (Koj) + Verb (nyob) + Where (qhov twg)",
+        hint: "In Hmong, 'where' (qhov twg) stays at the end where the location answer would go—no 'puas' needed!"
+      },
+      {
+        cat: "wh_question",
+        en: "What are you doing?",
+        hm: ["Koj", "ua", "dab", "tsi"],
+        distractors: ["puas", "qhov", "twg"],
+        formula: "Subject (Koj) + Verb (ua) + What (dab tsi)",
+        hint: "Put 'dab tsi' (what) after the verb 'ua' (do/make)."
+      },
+      {
+        cat: "classifier",
+        en: "I see one friend.",
+        hm: ["Kuv", "pom", "ib", "tug", "phooj", "ywg"],
+        distractors: ["tus", "lub", "ob"],
+        formula: "Subject (Kuv) + Verb (pom) + Number (ib) + Classifier (tug) + Noun (phooj ywg)",
+        hint: "After 'ib' (one), the classifier 'tus' changes tone to 'tug'!"
+      },
+      {
+        cat: "classifier",
+        en: "They have two books.",
+        hm: ["Lawv", "muaj", "ob", "phau", "ntawv"],
+        distractors: ["lub", "tug", "ib"],
+        formula: "Subject (Lawv) + Verb (muaj) + Number (ob) + Classifier (phau) + Noun (ntawv)",
+        hint: "Use Number (ob) + Book Classifier (phau) + Noun (ntawv)."
+      },
+      {
+        cat: "ministry",
+        en: "Please help me.",
+        hm: ["Thov", "pab", "kuv"],
+        distractors: ["paub", "koj", "tsis"],
+        formula: "Polite Request (Thov) + Verb (pab) + Object Pronoun (kuv)",
+        hint: "'Thov' means please; 'pab' is help ('paub' is know)."
+      },
+      {
+        cat: "ministry",
+        en: "We want to help you.",
+        hm: ["Peb", "xav", "pab", "koj"],
+        distractors: ["paub", "tsis", "puas"],
+        formula: "Subject (Peb) + Modal (xav) + Verb (pab) + Object (koj)",
+        hint: "Peb (we) + xav (want) + pab (help) + koj (you)."
+      }
+    ],
+    slots: [
+      {
+        title: "1. Subject",
+        items: [
+          { hm: "Kuv", en: "I" },
+          { hm: "Koj", en: "You" },
+          { hm: "Nws", en: "He/She" },
+          { hm: "Peb", en: "We" },
+          { hm: "Lawv", en: "They" }
+        ]
+      },
+      {
+        title: "2. Tense",
+        items: [
+          { hm: "", en: "(present)" },
+          { hm: "yuav", en: "will" },
+          { hm: "tau", en: "did" },
+          { hm: "tab tom", en: "currently" }
+        ]
+      },
+      {
+        title: "3. Question",
+        items: [
+          { hm: "", en: "(statement)" },
+          { hm: "puas", en: "[question?]" }
+        ]
+      },
+      {
+        title: "4. Negation",
+        items: [
+          { hm: "", en: "(affirmative)" },
+          { hm: "tsis", en: "not" }
+        ]
+      },
+      {
+        title: "5. Verb",
+        items: [
+          { hm: "kawm", en: "learn" },
+          { hm: "hais", en: "speak" },
+          { hm: "nyeem", en: "read" },
+          { hm: "pab", en: "help" },
+          { hm: "mus", en: "go to" },
+          { hm: "nyob", en: "stay at" }
+        ]
+      },
+      {
+        title: "6. Object / Tail",
+        items: [
+          { hm: "lus Hmoob", en: "Hmong" },
+          { hm: "phau ntawv", en: "the book" },
+          { hm: "ib tug phooj ywg", en: "a friend" },
+          { hm: "tsev", en: "home" },
+          { hm: "zoo", en: "well" }
+        ]
+      }
+    ]
+  },
+  spanish: {
+    name: "Spanish (Demo Pack)",
+    lexicon: [
+      { w: "yo", role: "subj", en: "I", tone: "N/A" },
+      { w: "tú", role: "subj", en: "you", tone: "N/A" },
+      { w: "nosotros", role: "subj", en: "we", tone: "N/A" },
+      { w: "no", role: "neg", en: "not", tone: "N/A" },
+      { w: "quiero", role: "modal", en: "want to", tone: "N/A" },
+      { w: "hablar", role: "verb", en: "speak", tone: "N/A" },
+      { w: "aprender", role: "verb", en: "learn", tone: "N/A" },
+      { w: "español", role: "obj", en: "Spanish", tone: "N/A" }
+    ],
+    sentences: [
+      {
+        cat: "svo",
+        en: "I want to learn Spanish.",
+        hm: ["Yo", "quiero", "aprender", "español"],
+        distractors: ["no", "tú"],
+        formula: "Subject + Modal + Infinitive + Object",
+        hint: "Yo quiero aprender español."
+      },
+      {
+        cat: "negation",
+        en: "I do not want to speak Spanish.",
+        hm: ["Yo", "no", "quiero", "hablar", "español"],
+        distractors: ["tú", "aprender"],
+        formula: "Subject + no + Verb + Object",
+        hint: "Place 'no' before the conjugated verb 'quiero'."
+      }
+    ],
+    slots: [
+      { title: "1. Subject", items: [{ hm: "Yo", en: "I" }, { hm: "Nosotros", en: "We" }] },
+      { title: "2. Negation", items: [{ hm: "", en: "(affirmative)" }, { hm: "no", en: "do not" }] },
+      { title: "3. Modal", items: [{ hm: "quiero", en: "want to" }] },
+      { title: "4. Verb", items: [{ hm: "aprender", en: "learn" }, { hm: "hablar", en: "speak" }] },
+      { title: "5. Object", items: [{ hm: "español", en: "Spanish" }] }
+    ]
+  }
+};
+
+// Also add "muaj" to Hmong lexicon
+PACKS.hmong.lexicon.push({ w: "muaj", role: "verb", en: "have / there is", tone: "j (high-falling)" });
+
+let currentLang = "hmong";
+let currentCat = "all";
+let currentIdx = 0;
+let selectedTiles = [];
+let availableTileObjs = [];
+let stats = JSON.parse(localStorage.getItem("ulgt_stats") || '{"solved":0,"streak":0}');
+
+function saveStats() {
+  localStorage.setItem("ulgt_stats", JSON.stringify(stats));
+  document.getElementById("scoreDisplay").textContent = `Solved: ${stats.solved} | Streak: ${stats.streak}`;
+}
+
+function getFilteredSentences() {
+  const pack = PACKS[currentLang];
+  if (currentCat === "all") return pack.sentences;
+  const filtered = pack.sentences.filter(s => s.cat === currentCat);
+  return filtered.length ? filtered : pack.sentences;
+}
+
+function findLex(word) {
+  const clean = word.toLowerCase().replace(/[?.!,]/g, "").trim();
+  return PACKS[currentLang].lexicon.find(x => x.w.toLowerCase() === clean);
+}
+
+// Levenshtein distance for tone/spelling near-miss detection
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j - 1], dp[i][j - 1], dp[i - 1][j]);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function loadChallenge() {
+  const list = getFilteredSentences();
+  if (currentIdx >= list.length) currentIdx = 0;
+  const item = list[currentIdx];
+
+  document.getElementById("tilePatternLabel").textContent = `Pattern: ${item.cat.toUpperCase()}`;
+  document.getElementById("tilePromptEn").textContent = item.en;
+  document.getElementById("tileFormula").textContent = `Formula: ${item.formula}`;
+
+  document.getElementById("typePatternLabel").textContent = `Target Challenge (${item.cat.toUpperCase()})`;
+  document.getElementById("typePromptEn").textContent = item.en;
+  document.getElementById("typeFormula").textContent = `Formula: ${item.formula}`;
+
+  selectedTiles = [];
+  const combined = [...item.hm, ...(item.distractors || [])];
+  availableTileObjs = combined.map((w, i) => ({ id: i, word: w, used: false }));
+  // Shuffle
+  for (let i = availableTileObjs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [availableTileObjs[i], availableTileObjs[j]] = [availableTileObjs[j], availableTileObjs[i]];
+  }
+  renderTiles();
+  document.getElementById("tileFeedback").className = "feedback";
+  document.getElementById("tileFeedback").innerHTML = "";
+}
+
+function renderTiles() {
+  const well = document.getElementById("sentenceWell");
+  const bank = document.getElementById("tileBank");
+  well.innerHTML = "";
+  bank.innerHTML = "";
+
+  if (selectedTiles.length === 0) {
+    well.innerHTML = `<span class="well-placeholder">Tap word tiles below to assemble your sentence…</span>`;
+  } else {
+    selectedTiles.forEach((tileObj, idx) => {
+      const el = document.createElement("div");
+      el.className = "tile in-well";
+      const lex = findLex(tileObj.word);
+      el.innerHTML = `<span>${tileObj.word}</span><small>${lex ? lex.en.split("/")[0] : ""}</small>`;
+      el.onclick = () => {
+        tileObj.used = false;
+        selectedTiles.splice(idx, 1);
+        renderTiles();
+      };
+      well.appendChild(el);
+    });
+  }
+
+  availableTileObjs.forEach(tileObj => {
+    const el = document.createElement("div");
+    el.className = "tile" + (tileObj.used ? " used" : "");
+    const lex = findLex(tileObj.word);
+    el.innerHTML = `<span>${tileObj.word}</span><small>${lex ? lex.en.split("/")[0] : "tile"}</small>`;
+    el.onclick = () => {
+      if (!tileObj.used) {
+        tileObj.used = true;
+        selectedTiles.push(tileObj);
+        renderTiles();
+      }
+    };
+    bank.appendChild(el);
+  });
+}
+
+function buildGlossHTML(words) {
+  let html = `<div class="gloss-row">`;
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  words.forEach(w => {
+    const lex = findLex(w);
+    const fcUrl = `./Hmong_Flashcards.html?lang=${encodeURIComponent(lang)}${activeStudentCode ? '&code=' + encodeURIComponent(activeStudentCode) : ''}&word=${encodeURIComponent(w)}`;
+    html += `<a href="${fcUrl}" class="gloss-chip" title="Open visual flashcard for ${w}" style="text-decoration:none;color:inherit;display:inline-block;">
+      <strong style="color:var(--accent);text-decoration:underline;">🃏 ${w}</strong>
+      <div>${lex ? lex.en : "course word"}</div>
+      <div style="color:#64748b;font-size:0.75rem;">${lex ? lex.role.toUpperCase() + " • Tone: " + lex.tone : ""}</div>
+    </a>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+// Diagnostic analyzer for any Hmong/universal sentence
+function diagnoseSentence(inputStr, targetItem) {
+  const cleaned = inputStr.replace(/[?.!,]/g, " ").trim().replace(/\s+/g, " ");
+  if (!cleaned) {
+    return { status: "err", title: "Empty Sentence", msg: "Please type or build a sentence first." };
+  }
+  const tokens = cleaned.split(" ");
+  const lowerTokens = tokens.map(t => t.toLowerCase());
+
+  // 1. Check if it matches targetItem (when targetItem is provided)
+  if (targetItem) {
+    const targetLower = targetItem.hm.map(t => t.toLowerCase());
+    if (lowerTokens.join(" ") === targetLower.join(" ")) {
+      return {
+        status: "ok",
+        title: "zoo heev! Exact Match & Grammatically Correct!",
+        msg: `Your sentence <strong>"${targetItem.hm.join(" ")}"</strong> means <em>"${targetItem.en}"</em>.`,
+        gloss: buildGlossHTML(targetItem.hm)
+      };
+    }
+
+    // Check if same words in wrong order
+    const sortedInput = [...lowerTokens].sort().join(" ");
+    const sortedTarget = [...targetLower].sort().join(" ");
+    if (sortedInput === sortedTarget) {
+      let orderTip = `Compare your word order with the pattern: <code>${targetItem.formula}</code>.`;
+      if (lowerTokens.includes("tsis") || lowerTokens.includes("puas")) {
+        orderTip = `In Hmong, <code>puas</code> (question) and <code>tsis</code> (not) must go directly <strong>before</strong> the verb! Pattern: <code>${targetItem.formula}</code>.`;
+      }
+      return {
+        status: "warn",
+        title: "Right Words, Word-Order Adjustment Needed",
+        msg: orderTip
+      };
+    }
+
+    // Check for tone / spelling near-misses against target words
+    if (lowerTokens.length === targetLower.length) {
+      let diffs = [];
+      for (let i = 0; i < targetLower.length; i++) {
+        if (lowerTokens[i] !== targetLower[i]) {
+          const dist = editDistance(lowerTokens[i], targetLower[i]);
+          diffs.push({ typed: tokens[i], expected: targetItem.hm[i], dist });
+        }
+      }
+      if (diffs.length === 1 && diffs[0].dist <= 2) {
+        const d = diffs[0];
+        const lex = findLex(d.expected);
+        if (d.typed.toLowerCase() === "tus" && d.expected.toLowerCase() === "tug") {
+          return {
+            status: "warn",
+            title: "Tone Sandhi Rule: tus → tug",
+            msg: `Great structure! Just one tone-change detail: after numbers like <code>ib, ob, peb</code>, the classifier <code>tus</code> changes its final tone letter to <strong><code>tug</code></strong> (<code>ib tug phooj ywg</code>).`
+          };
+        }
+        return {
+          status: "warn",
+          title: `Tone / Spelling Check on "${d.typed}"`,
+          msg: `Almost there! You wrote <strong>"${d.typed}"</strong> instead of <strong>"${d.expected}"</strong>${lex ? ` (${lex.en}, tone: ${lex.tone})` : ""}. In White Hmong RPA, the final consonant marks the tone and changes the meaning.`
+        };
+      }
+    }
+  }
+
+  // 2. Universal Grammar Rules Validator (for any custom sentence!)
+  // Check tone sandhi: ib/ob/peb + tus
+  for (let i = 0; i < lowerTokens.length - 1; i++) {
+    if (["ib", "ob", "peb"].includes(lowerTokens[i]) && lowerTokens[i + 1] === "tus") {
+      return {
+        status: "warn",
+        title: "Classifier Tone Change (Sandhi): tus → tug",
+        msg: `You wrote <code>${tokens[i]} tus</code>. After <code>ib, ob, peb</code>, the classifier <code>tus</code> changes to <strong><code>tug</code></strong> (e.g., <code>${tokens[i]} tug ${tokens[i + 2] || "dev"}</code>).`
+      };
+    }
+  }
+
+  // Check if tsis or puas appears AFTER a verb
+  const verbIndices = [];
+  lowerTokens.forEach((t, idx) => {
+    const l = findLex(t);
+    if (l && (l.role === "verb" || l.role === "modal")) verbIndices.push(idx);
+  });
+  const negIdx = lowerTokens.indexOf("tsis");
+  const qIdx = lowerTokens.indexOf("puas");
+
+  if (negIdx !== -1 && verbIndices.length > 0 && negIdx > verbIndices[0]) {
+    return {
+      status: "err",
+      title: "Word Order: Negation 'tsis' Goes Before the Verb",
+      msg: `You placed <code>tsis</code> after the verb <code>${tokens[verbIndices[0]]}</code>. In Hmong, place <code>tsis</code> directly <strong>before</strong> the verb (e.g., <code>tsis ${tokens[verbIndices[0]]}</code>).`
+    };
+  }
+  if (qIdx !== -1 && verbIndices.length > 0 && qIdx > verbIndices[0]) {
+    return {
+      status: "err",
+      title: "Word Order: Question Particle 'puas' Goes Before the Verb",
+      msg: `You placed <code>puas</code> after <code>${tokens[verbIndices[0]]}</code>. In Hmong, Yes/No questions place <code>puas</code> right <strong>before</strong> the verb.`
+    };
+  }
+
+  // Check if puas + wh-word are mixed unnecessarily
+  if (qIdx !== -1 && (lowerTokens.join(" ").includes("dab tsi") || lowerTokens.join(" ").includes("qhov twg") || lowerTokens.join(" ").includes("leej twg"))) {
+    return {
+      status: "warn",
+      title: "Question Rule: Don't Combine 'puas' with Content Question Words",
+      msg: `Use <code>puas</code> only for Yes/No questions. When asking <em>what</em> (<code>dab tsi</code>), <em>where</em> (<code>qhov twg</code>), or <em>who</em> (<code>leej twg</code>), drop <code>puas</code>!`
+    };
+  }
+
+  // Check unknown words / tone typos against lexicon
+  const unknown = [];
+  for (let i = 0; i < lowerTokens.length; i++) {
+    const t = lowerTokens[i];
+    const twoWord = i < lowerTokens.length - 1 ? `${t} ${lowerTokens[i + 1]}` : "";
+    if (twoWord && findLex(twoWord)) {
+      i++;
+      continue;
+    }
+    if (!findLex(t)) {
+      // Find closest lexicon match
+      let best = null, bestDist = 99;
+      PACKS[currentLang].lexicon.forEach(item => {
+        const d = editDistance(t, item.w.toLowerCase());
+        if (d < bestDist) { bestDist = d; best = item; }
+      });
+      unknown.push({ typed: tokens[i], best, bestDist });
+    }
+  }
+
+  if (unknown.length > 0) {
+    const u = unknown[0];
+    if (u.best && u.bestDist <= 2) {
+      return {
+        status: "warn",
+        title: `Possible Tone or Spelling Typo: "${u.typed}"`,
+        msg: `Did you mean <strong><code>${u.best.w}</code></strong> (${u.best.en}, tone: ${u.best.tone})? Check the vowel or final tone letter.`
+      };
+    }
+    return {
+      status: "warn",
+      title: `Unrecognized Word: "${u.typed}"`,
+      msg: `<code>${u.typed}</code> isn't in the active course vocabulary yet. You can add it in the <strong>Custom Vocabulary Builder</strong> below if it's a new course word!`
+    };
+  }
+
+  // Must have at least a verb or polite/predicate
+  if (verbIndices.length === 0 && !lowerTokens.includes("zoo")) {
+    return {
+      status: "warn",
+      title: "Incomplete Sentence (Missing Verb)",
+      msg: `Every complete Hmong sentence needs an action or state verb (like <code>nyob, mus, kawm, hais, paub, pab</code>).`
+    };
+  }
+
+  return {
+    status: "ok",
+    title: "Grammatically Valid Sentence!",
+    msg: `Your sentence <strong>"${tokens.join(" ")}"</strong> follows valid ${PACKS[currentLang].name} slot order!`,
+    gloss: buildGlossHTML(tokens)
+  };
+}
+
+function showFeedback(elId, result) {
+  const el = document.getElementById(elId);
+  el.className = `feedback ${result.status}`;
+  el.innerHTML = `<h3>${result.title}</h3><div>${result.msg}</div>${result.gloss || ""}`;
+  if (result.status === "ok") {
+    stats.solved++;
+    stats.streak++;
+    saveStats();
+  } else if (result.status === "err") {
+    stats.streak = 0;
+    saveStats();
+  }
+}
+
+// Event Listeners for Mode 1 (Tiles)
+document.getElementById("checkTilesBtn").onclick = () => {
+  const list = getFilteredSentences();
+  const target = list[currentIdx];
+  const built = selectedTiles.map(t => t.word).join(" ");
+  const res = diagnoseSentence(built, target);
+  showFeedback("tileFeedback", res);
+};
+
+document.getElementById("clearTilesBtn").onclick = () => {
+  selectedTiles = [];
+  availableTileObjs.forEach(t => t.used = false);
+  renderTiles();
+  document.getElementById("tileFeedback").className = "feedback";
+};
+
+document.getElementById("hintTilesBtn").onclick = () => {
+  const list = getFilteredSentences();
+  const target = list[currentIdx];
+  showFeedback("tileFeedback", {
+    status: "warn",
+    title: "Grammar Hint",
+    msg: `${target.hint}<br><small>First word: <strong>${target.hm[0]}</strong></small>`
+  });
+};
+
+document.getElementById("nextTilesBtn").onclick = () => {
+  currentIdx = (currentIdx + 1) % getFilteredSentences().length;
+  loadChallenge();
+};
+
+// Event Listeners for Mode 2 (Free Typing)
+document.getElementById("checkFreeBtn").onclick = () => {
+  const list = getFilteredSentences();
+  const target = list[currentIdx];
+  const val = document.getElementById("freeInput").value;
+  const res = diagnoseSentence(val, target);
+  showFeedback("freeFeedback", res);
+};
+
+document.getElementById("checkFreeAnyBtn").onclick = () => {
+  const val = document.getElementById("freeInput").value;
+  const res = diagnoseSentence(val, null);
+  showFeedback("freeFeedback", res);
+};
+
+document.getElementById("newTypePromptBtn").onclick = () => {
+  currentIdx = (currentIdx + 1) % getFilteredSentences().length;
+  loadChallenge();
+  document.getElementById("freeFeedback").className = "feedback";
+};
+
+document.querySelectorAll("[data-sample]").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("freeInput").value = btn.getAttribute("data-sample");
+    const res = diagnoseSentence(btn.getAttribute("data-sample"), null);
+    showFeedback("freeFeedback", res);
+  };
+});
+
+// Mode 3: Universal Slot Matrix
+let matrixSelections = [0, 0, 0, 0, 0, 0];
+
+function renderMatrix() {
+  const slots = PACKS[currentLang].slots;
+  if (matrixSelections.length !== slots.length) {
+    matrixSelections = slots.map(() => 0);
+  }
+  const grid = document.getElementById("slotGrid");
+  grid.innerHTML = "";
+
+  slots.forEach((col, cIdx) => {
+    const colEl = document.createElement("div");
+    colEl.className = "slot-col";
+    colEl.innerHTML = `<h4>${col.title}</h4>`;
+    col.items.forEach((item, iIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "slot-opt" + (matrixSelections[cIdx] === iIdx ? " selected" : "");
+      btn.innerHTML = `<div>${item.hm || "—"}</div><div style="font-size:0.74rem;font-weight:400;opacity:0.85;">${item.en}</div>`;
+      btn.onclick = () => {
+        matrixSelections[cIdx] = iIdx;
+        renderMatrix();
+      };
+      colEl.appendChild(btn);
+    });
+    grid.appendChild(colEl);
+  });
+
+  const hmParts = [];
+  const enParts = [];
+  slots.forEach((col, cIdx) => {
+    const pick = col.items[matrixSelections[cIdx]] || col.items[0];
+    if (pick.hm) hmParts.push(pick.hm);
+    if (pick.hm) enParts.push(pick.en);
+  });
+
+  const isQuestion = hmParts.includes("puas");
+  const hmSentence = hmParts.join(" ") + (isQuestion ? "?" : ".");
+  document.getElementById("matrixOutputHm").textContent = hmSentence;
+  document.getElementById("matrixOutputEn").textContent = "Literal slot flow: " + enParts.join(" + ") + (isQuestion ? "?" : "");
+  document.getElementById("matrixOutputGloss").innerHTML = buildGlossHTML(hmParts);
+}
+
+document.getElementById("randomMatrixBtn").onclick = () => {
+  const slots = PACKS[currentLang].slots;
+  matrixSelections = slots.map(col => Math.floor(Math.random() * col.items.length));
+  renderMatrix();
+};
+
+document.getElementById("sendMatrixToCheckerBtn").onclick = () => {
+  const text = document.getElementById("matrixOutputHm").textContent.replace(/[?.]/g, "");
+  document.querySelector('[data-tab="typing"]').click();
+  document.getElementById("freeInput").value = text;
+  const res = diagnoseSentence(text, null);
+  showFeedback("freeFeedback", res);
+};
+
+// Student Roster & Personal Vocabulary Cloud Sync + LocalStorage + JSON Backup
+const STUDENT_ROSTER = {
+  "HMOOB-01": { name: "Stephen Trumble (Bền)", short: "Stephen / Bền" },
+  "HMOOB-02": { name: "Quỳnh Trumble", short: "Quỳnh" },
+  "HMOOB-03": { name: "Quân Nguyễn (Nguyễn Bá Anh Quân)", short: "Quân" },
+  "HMOOB-04": { name: "Jade Trần (Trần Hoàng Kim Jade)", short: "Jade" },
+  "HMOOB-05": { name: "Thái Lý (Lý Vĩnh Thái)", short: "Thái" },
+  "HMOOB-06": { name: "Sa-ra Nguyễn (Nguyễn Mỹ Sa-ra)", short: "Sa-ra" },
+  "HMOOB-07": { name: "Minh Lê (Lê Thị Minh)", short: "Minh" },
+  "HMOOB-08": { name: "Phương Nguyễn (Nguyễn Minh Phương)", short: "Phương" },
+  "HMOOB-09": { name: "Hùng Nguyễn (Nguyễn Lý Hùng)", short: "Hùng" },
+  "HMOOB-10": { name: "Tuyết Nguyễn (Nguyễn Thị Ánh Tuyết)", short: "Tuyết" },
+  "HMOOB-11": { name: "David Rorke", short: "David" },
+  "HMOOB-12": { name: "Hoa Phạm (Phạm Thị Hoa)", short: "Hoa" },
+  "HMOOB-13": { name: "Kim Kwang Tae", short: "Kwang Tae" },
+  "HMOOB-14": { name: "Lee Jong Hee", short: "Jong Hee" },
+  "HMOOB-15": { name: "Tsim Meej", short: "Tsim Meej" },
+  "HMOOB-16": { name: "Paj Nyiag", short: "Paj Nyiag" },
+  "HMOOB-17": { name: "Txawj Thaiv", short: "Txawj Thaiv" },
+  "HMOOB-18": { name: "Nkauj Huab", short: "Nkauj Huab" },
+  "HMOOB-19": { name: "Kim Kim", short: "Kim Kim" },
+  "HMOOB-20": { name: "Jeon Sung Joong (Tuấn Anh)", short: "Tuấn Anh" },
+  "HMOOB-21": { name: "Lim In Hye (Quỳnh Hoa)", short: "Quỳnh Hoa" },
+  "HMOOB-22": { name: "Đương Nguyễn", short: "Đương" },
+  "HMOOB-23": { name: "Kab Nag", short: "Kab Nag" }
+};
+
+function normalizeStudentCode(raw) {
+  return String(raw || "").trim().toUpperCase().replace(/^HMONG-/, "HMOOB-");
+}
+let activeStudentCode = normalizeStudentCode(localStorage.getItem("hmong_student_code") || "");
+let activeStudentName = localStorage.getItem("hmong_student_name") || "";
+let customWords = [];
+let lastSyncState = "local"; // "cloud_ok" | "syncing" | "local"
+
+function getCustomWordsStorageKey(code) {
+  return code ? `hmong_custom_words_${code}` : "ulgt_custom_words";
+}
+
+function normalizeCustomWordObj(item) {
+  if (!item || typeof item !== "object") return null;
+  const hmong = String(item.hmong || item.w || "").trim();
+  const en = String(item.en || item.vi || item.ko || item.ja || "").trim();
+  const vi = String(item.vi || item.en || item.ko || item.ja || "").trim();
+  const ko = String(item.ko || item.en || item.vi || item.ja || "").trim();
+  const ja = String(item.ja || item.en || item.vi || item.ko || "").trim();
+  const pos = String(item.pos || item.role || "obj").trim() || "obj";
+  if (!hmong || !en) return null;
+  const out = { hmong, en, vi, ko, ja, pos };
+  if (item.img) out.img = String(item.img);
+  if (item.emoji) out.emoji = String(item.emoji);
+  return out;
+}
+
+function mergeWordLists(listA, listB) {
+  const map = new Map();
+  [...(listA || []), ...(listB || [])].forEach(raw => {
+    const norm = normalizeCustomWordObj(raw);
+    if (norm) {
+      map.set(norm.hmong.toLowerCase(), norm);
+    }
+  });
+  return Array.from(map.values());
+}
+
+function syncCustomWordsIntoLexicon() {
+  // Remove previously injected custom words first so deletions take effect cleanly
+  PACKS.hmong.lexicon = PACKS.hmong.lexicon.filter(item => !item.isCustom);
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  customWords.forEach(cw => {
+    const existsBase = PACKS.hmong.lexicon.find(x => x.w.toLowerCase() === cw.hmong.toLowerCase());
+    if (!existsBase) {
+      const activeMeaning = lang === "vi" ? (cw.vi || cw.en) : (lang === "ko" ? (cw.ko || cw.en) : (lang === "ja" ? (cw.ja || cw.en) : cw.en));
+      const activeTone = lang === "vi" ? "từ tự thêm" : (lang === "ko" ? "사용자 단어" : (lang === "ja" ? "カスタム単語" : "custom"));
+      PACKS.hmong.lexicon.push({
+        w: cw.hmong,
+        role: cw.pos || "obj",
+        en: activeMeaning,
+        enOrig: cw.en,
+        vi: cw.vi || cw.en,
+        ko: cw.ko || cw.en,
+        ja: cw.ja || cw.en,
+        tone: activeTone,
+        toneOrig: "custom",
+        toneVi: "từ tự thêm",
+        toneKo: "사용자 단어",
+        toneJa: "カスタム単語",
+        isCustom: true
+      });
+    }
+  });
+}
+
+function saveCustomWordsLocal() {
+  try {
+    localStorage.setItem("ulgt_custom_words", JSON.stringify(customWords));
+    if (activeStudentCode) {
+      localStorage.setItem(getCustomWordsStorageKey(activeStudentCode), JSON.stringify(customWords));
+    }
+  } catch (e) {
+    console.warn("localStorage save failed", e);
+  }
+  syncCustomWordsIntoLexicon();
+  renderCustomWordsUI();
+}
+
+function loadCustomWordsLocal(code) {
+  let baseList = [];
+  let codeList = [];
+  try {
+    baseList = JSON.parse(localStorage.getItem("ulgt_custom_words") || "[]");
+  } catch { baseList = []; }
+  if (code) {
+    try {
+      codeList = JSON.parse(localStorage.getItem(getCustomWordsStorageKey(code)) || "[]");
+      const legacyKey = getCustomWordsStorageKey(code.replace(/^HMOOB-/, "HMONG-"));
+      const legacyList = JSON.parse(localStorage.getItem(legacyKey) || "[]");
+      codeList = mergeWordLists(legacyList, codeList);
+    } catch { codeList = []; }
+  }
+  customWords = mergeWordLists(baseList, codeList);
+  syncCustomWordsIntoLexicon();
+  renderCustomWordsUI();
+}
+
+function renderCustomWordsUI() {
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const count = customWords.length;
+
+  const drawerBtn = document.getElementById("openVocabDrawerBtn");
+  if (drawerBtn) {
+    drawerBtn.textContent = lang === "vi"
+      ? `Từ Đã Lưu (${count})`
+      : (lang === "ko" ? `저장된 단어 (${count})` : (lang === "ja" ? `保存した単語 (${count})` : `My Saved Words (${count})`));
+  }
+  const heading = document.getElementById("savedWordsHeading");
+  if (heading) {
+    heading.textContent = lang === "vi"
+      ? `Từ Vựng Cá Nhân Đã Lưu (${count})`
+      : (lang === "ko" ? `나의 개인 학습 단어장 (${count})` : (lang === "ja" ? `マイ単語帳 (${count})` : `My Personal Course Words (${count})`));
+  }
+
+  const badge = document.getElementById("connectedStudentBadge");
+  const stateText = document.getElementById("cloudSyncStateText");
+  if (activeStudentCode) {
+    const info = STUDENT_ROSTER[activeStudentCode];
+    const displayName = info ? info.short : (activeStudentName || activeStudentCode);
+    badge.classList.remove("hidden");
+    badge.classList.toggle("offline", lastSyncState === "local");
+    badge.textContent = lang === "vi"
+      ? `Đã kết nối: ${activeStudentCode} (${displayName})`
+      : (lang === "ko" ? `연결됨: ${activeStudentCode} (${displayName})` : (lang === "ja" ? `接続中: ${activeStudentCode} (${displayName})` : `Connected: ${activeStudentCode} (${displayName})`));
+
+    if (lastSyncState === "cloud_ok") {
+      stateText.textContent = lang === "vi"
+        ? "Đã lưu lên đám mây ✓"
+        : (lang === "ko" ? "클라우드에 저장됨 ✓" : (lang === "ja" ? "クラウドに保存済み ✓" : "Saved to cloud ✓"));
+      stateText.style.color = "var(--ok-border)";
+    } else if (lastSyncState === "syncing") {
+      stateText.textContent = lang === "vi"
+        ? "Đang đồng bộ đám mây…"
+        : (lang === "ko" ? "클라우드 동기화 중…" : (lang === "ja" ? "クラウド同期中…" : "Syncing to cloud…"));
+      stateText.style.color = "var(--accent)";
+    } else {
+      stateText.textContent = lang === "vi"
+        ? "Đã lưu trên trình duyệt ✓"
+        : (lang === "ko" ? "이 브라우저에 저장됨 ✓" : (lang === "ja" ? "このブラウザに保存済み ✓" : "Saved on this browser ✓"));
+      stateText.style.color = "var(--muted)";
+    }
+  } else {
+    badge.classList.add("hidden");
+    stateText.textContent = lang === "vi"
+      ? "Chưa kết nối mã (Đang lưu cục bộ)"
+      : (lang === "ko" ? "코드 미연결 (브라우저 로컬 저장 중)" : (lang === "ja" ? "コード未接続（ブラウザにローカル保存中）" : "No code connected (Saved locally)"));
+    stateText.style.color = "var(--muted)";
+  }
+
+  const container = document.getElementById("customWordsList");
+  if (!container) return;
+  container.innerHTML = "";
+  if (count === 0) {
+    const emptySpan = document.createElement("span");
+    emptySpan.id = "noCustomWordsMsg";
+    emptySpan.style.fontSize = "0.86rem";
+    emptySpan.style.color = "var(--muted)";
+    emptySpan.textContent = lang === "vi"
+      ? "Chưa có từ tự thêm nào. Hãy thêm từ ở trên hoặc kết nối Mã Học Viên của bạn!"
+      : (lang === "ko"
+          ? "아직 추가된 개인 단어가 없습니다. 위에서 단어를 추가하거나 학생 코드를 연결하세요!"
+          : (lang === "ja"
+              ? "カスタム単語はまだありません。上で単語を追加するか、受講生コードを接続してください！"
+              : "No custom words added yet. Add words above or connect your Student Code!"));
+    container.appendChild(emptySpan);
+    if (typeof renderTheocraticTable === "function") renderTheocraticTable();
+    return;
+  }
+
+  customWords.forEach((cw, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "custom-chip";
+    const meaning = lang === "vi" ? (cw.vi || cw.en) : (lang === "ko" ? (cw.ko || cw.en) : (lang === "ja" ? (cw.ja || cw.en) : cw.en));
+    const fcHref = `./Hmong_Flashcards.html?lang=${encodeURIComponent(lang)}${activeStudentCode ? '&code=' + encodeURIComponent(activeStudentCode) : ''}&word=${encodeURIComponent(cw.hmong)}`;
+    chip.innerHTML = `<a href="${fcHref}" title="Open visual flashcard for ${cw.hmong}" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🃏 <strong style="text-decoration:underline;color:var(--accent);">${cw.hmong}</strong> <span>(${meaning})</span></a> <small style="color:#64748b;">[${cw.pos}]</small>`;
+    const delBtn = document.createElement("button");
+    delBtn.className = "del-word";
+    delBtn.title = lang === "vi" ? "Xóa từ này" : (lang === "ko" ? "이 단어 삭제" : (lang === "ja" ? "この単語を削除" : "Remove word"));
+    delBtn.textContent = "×";
+    delBtn.onclick = () => {
+      customWords.splice(idx, 1);
+      saveCustomWordsLocal();
+      if (activeStudentCode) pushWordsToCloud();
+    };
+    chip.appendChild(delBtn);
+    container.appendChild(chip);
+  });
+  if (typeof renderTheocraticTable === "function") renderTheocraticTable();
+}
+
+async function pushWordsToCloud() {
+  if (!activeStudentCode) return;
+  lastSyncState = "syncing";
+  renderCustomWordsUI();
+  try {
+    const r = await fetch("/api/student-words", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: activeStudentCode,
+        studentName: activeStudentName || (STUDENT_ROSTER[activeStudentCode] && STUDENT_ROSTER[activeStudentCode].name) || "",
+        words: customWords
+      })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.ok) {
+        lastSyncState = "cloud_ok";
+        renderCustomWordsUI();
+        return true;
+      }
+    }
+    lastSyncState = "local";
+    renderCustomWordsUI();
+  } catch {
+    lastSyncState = "local";
+    renderCustomWordsUI();
+  }
+  return false;
+}
+
+async function connectStudentCode(rawCode, silent = false) {
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const code = normalizeStudentCode(rawCode);
+  if (!/^[A-Z0-9-]{3,24}$/.test(code)) {
+    if (!silent) {
+      document.getElementById("customWordStatus").style.color = "var(--err-border)";
+      document.getElementById("customWordStatus").textContent = lang === "vi"
+        ? "Vui lòng nhập Mã Học Viên hợp lệ (ví dụ: HMOOB-01)."
+        : (lang === "ko" ? "올바른 학생 코드를 입력해 주세요 (예: HMOOB-01)." : (lang === "ja" ? "有効な受講生コードを入力してください（例: HMOOB-01）。" : "Please enter a valid Student Code (e.g., HMOOB-01)."));
+    }
+    return;
+  }
+
+  activeStudentCode = code;
+  const rosterEntry = STUDENT_ROSTER[code];
+  activeStudentName = rosterEntry ? rosterEntry.name : code;
+  localStorage.setItem("hmong_student_code", activeStudentCode);
+  localStorage.setItem("hmong_student_name", activeStudentName);
+
+  const codeInput = document.getElementById("studentCodeInput");
+  if (codeInput) codeInput.value = activeStudentCode;
+
+  // Load any words stored locally for this student code first
+  let localCodeWords = [];
+  try {
+    localCodeWords = JSON.parse(localStorage.getItem(getCustomWordsStorageKey(activeStudentCode)) || "[]");
+  } catch { localCodeWords = []; }
+  customWords = mergeWordLists(customWords, localCodeWords);
+  saveCustomWordsLocal();
+
+  lastSyncState = "syncing";
+  renderCustomWordsUI();
+
+  try {
+    const r = await fetch(`/api/student-words?code=${encodeURIComponent(activeStudentCode)}`, {
+      method: "GET",
+      headers: { "Accept": "application/json" }
+    });
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.ok) {
+        if (data.studentName) {
+          activeStudentName = data.studentName;
+          localStorage.setItem("hmong_student_name", activeStudentName);
+        }
+        const cloudWords = Array.isArray(data.words) ? data.words : [];
+        const beforeCount = customWords.length;
+        customWords = mergeWordLists(cloudWords, customWords);
+        saveCustomWordsLocal();
+
+        if (data.mode === "roster_fallback") {
+          lastSyncState = "local";
+        } else {
+          lastSyncState = "cloud_ok";
+          if (customWords.length > cloudWords.length || beforeCount > cloudWords.length) {
+            await pushWordsToCloud();
+          }
+        }
+        renderCustomWordsUI();
+        if (!silent) {
+          document.getElementById("customWordStatus").style.color = "var(--ok-border)";
+          document.getElementById("customWordStatus").textContent = lang === "vi"
+            ? `Đã kết nối mã ${activeStudentCode} (${activeStudentName}) — Đã tải ${customWords.length} từ vựng cá nhân!`
+            : (lang === "ko"
+                ? `${activeStudentCode} (${activeStudentName}) 연결 완료 — 개인 단어 ${customWords.length}개가 준비되었습니다!`
+                : (lang === "ja"
+                    ? `${activeStudentCode} (${activeStudentName}) 接続完了 — ${customWords.length} 個のマイ単語を読み込みました！`
+                    : `Connected ${activeStudentCode} (${activeStudentName}) — ${customWords.length} personal words ready!`));
+        }
+        return;
+      }
+    }
+  } catch (e) {
+    console.warn("Cloud sync fetch unreachable, using browser storage", e);
+  }
+
+  lastSyncState = "local";
+  renderCustomWordsUI();
+  if (!silent) {
+    document.getElementById("customWordStatus").style.color = "var(--ok-border)";
+    document.getElementById("customWordStatus").textContent = lang === "vi"
+      ? `Đã kết nối ${activeStudentCode} (${activeStudentName}) — Đang lưu trên trình duyệt này.`
+      : (lang === "ko"
+          ? `${activeStudentCode} (${activeStudentName}) 연결됨 — 이 브라우저에 안전하게 저장됩니다.`
+          : (lang === "ja"
+              ? `${activeStudentCode} (${activeStudentName}) 接続済み — このブラウザに保存されています。`
+              : `Connected ${activeStudentCode} (${activeStudentName}) — Saved on this browser.`));
+  }
+}
+
+document.getElementById("connectCodeBtn").onclick = () => {
+  const val = document.getElementById("studentCodeInput").value.trim();
+  connectStudentCode(val, false);
+};
+
+document.getElementById("studentCodeInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("connectCodeBtn").click();
+  }
+});
+
+document.getElementById("openVocabDrawerBtn").onclick = () => {
+  const details = document.getElementById("vocabBuilderDetails");
+  if (details) {
+    details.open = true;
+    details.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+
+document.getElementById("syncNowBtn").onclick = async () => {
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  if (!activeStudentCode) {
+    document.getElementById("studentCodeInput").focus();
+    document.getElementById("customWordStatus").style.color = "var(--warn-border)";
+    document.getElementById("customWordStatus").textContent = lang === "vi"
+      ? "Hãy nhập Mã Học Viên (ví dụ: HMOOB-01) ở thanh phía trên để đồng bộ đám mây!"
+      : (lang === "ko"
+          ? "클라우드 동기화를 위해 상단 바에 학생 코드(예: HMOOB-01)를 입력해 주세요!"
+          : (lang === "ja"
+              ? "クラウド同期するには、上部バーに受講生コード（例: HMOOB-01）を入力してください！"
+              : "Enter your Student Code (e.g., HMOOB-01) in the top bar to sync to the cloud!"));
+    return;
+  }
+  await connectStudentCode(activeStudentCode, false);
+  await pushWordsToCloud();
+};
+
+// Export Backup (.json)
+document.getElementById("exportWordsBtn").onclick = () => {
+  const payload = {
+    studentCode: activeStudentCode || "CUSTOM",
+    studentName: activeStudentName || "",
+    exportedAt: new Date().toISOString(),
+    words: customWords
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const codeSlug = (activeStudentCode || "my-words").toLowerCase();
+  a.download = `hmong-words-${codeSlug}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+};
+
+// Import Backup (.json)
+document.getElementById("importWordsBtn").onclick = () => {
+  document.getElementById("importWordsFile").click();
+};
+
+document.getElementById("importWordsFile").onchange = e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+    try {
+      const parsed = JSON.parse(String(ev.target.result || "{}"));
+      const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.words) ? parsed.words : []);
+      customWords = mergeWordLists(customWords, importedList);
+      if (parsed.studentCode && !activeStudentCode && /^[A-Z0-9-]{3,24}$/i.test(parsed.studentCode)) {
+        activeStudentCode = normalizeStudentCode(parsed.studentCode);
+        localStorage.setItem("hmong_student_code", activeStudentCode);
+      }
+      saveCustomWordsLocal();
+      if (activeStudentCode) await pushWordsToCloud();
+      document.getElementById("customWordStatus").style.color = "var(--ok-border)";
+      document.getElementById("customWordStatus").textContent = lang === "vi"
+        ? `Đã nhập thành công! Hiện có ${customWords.length} từ vựng cá nhân.`
+        : (lang === "ko"
+            ? `백업 불러오기 완료! 현재 ${customWords.length}개의 개인 단어가 저장되어 있습니다.`
+            : (lang === "ja"
+                ? `バックアップを読み込みました！現在 ${customWords.length} 個のマイ単語が保存されています。`
+                : `Backup imported! You now have ${customWords.length} personal words saved.`));
+    } catch {
+      document.getElementById("customWordStatus").style.color = "var(--err-border)";
+      document.getElementById("customWordStatus").textContent = lang === "vi"
+        ? "Tệp JSON không hợp lệ. Vui lòng chọn tệp sao lưu (.json) đã xuất trước đó."
+        : (lang === "ko"
+            ? "유효하지 않은 JSON 파일입니다. 이전에 내보낸 .json 백업 파일을 선택해 주세요."
+            : (lang === "ja"
+                ? "無効なJSONファイルです。エクスポートされた有効な .json ファイルを選択してください。"
+                : "Invalid JSON backup file. Please choose a valid exported .json file."));
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+};
+
+// Custom word addition
+document.getElementById("addWordBtn").onclick = async () => {
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const w = document.getElementById("newWordHm").value.trim();
+  const role = document.getElementById("newWordRole").value;
+  const meaning = document.getElementById("newWordEn").value.trim();
+  if (!w || !meaning) return;
+  let autoImg = "";
+  try {
+    const cleanTerm = meaning.split("/")[0].split("(")[0].trim().toLowerCase();
+    if (cleanTerm) {
+      const wr = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTerm)}`);
+      if (wr.ok) {
+        const wd = await wr.json();
+        if (wd && wd.thumbnail && wd.thumbnail.source) autoImg = wd.thumbnail.source;
+      }
+      if (!autoImg) {
+        const wolr = await fetch(`/api/wol-image?q=${encodeURIComponent(cleanTerm)}`);
+        if (wolr.ok) {
+          const wold = await wolr.json();
+          if (wold && wold.ok && wold.img) autoImg = wold.img;
+        }
+      }
+    }
+  } catch (e) {}
+  customWords = mergeWordLists(customWords, [{ hmong: w, en: meaning, vi: meaning, ko: meaning, ja: meaning, pos: role, ...(autoImg ? { img: autoImg } : {}) }]);
+  saveCustomWordsLocal();
+  document.getElementById("customWordStatus").style.color = "var(--ok-border)";
+  document.getElementById("customWordStatus").textContent = lang === "vi"
+    ? `Đã thêm "${w}" (${meaning}) vào bộ từ vựng cá nhân!`
+    : (lang === "ko"
+        ? `"${w}" (${meaning}) 단어가 내 단어장에 추가되었습니다!`
+        : (lang === "ja"
+            ? `「${w}」(${meaning}) をマイ単語帳に追加しました！`
+            : `Added "${w}" (${meaning}) to your personal lexicon!`));
+  document.getElementById("newWordHm").value = "";
+  document.getElementById("newWordEn").value = "";
+  if (activeStudentCode) {
+    await pushWordsToCloud();
+  }
+};
+
+// Top controls & Tabs
+document.getElementById("langSelect").onchange = e => {
+  currentLang = e.target.value;
+  currentIdx = 0;
+  loadChallenge();
+  renderMatrix();
+};
+
+document.getElementById("categorySelect").onchange = e => {
+  currentCat = e.target.value;
+  currentIdx = 0;
+  loadChallenge();
+};
+
+document.getElementById("resetStatsBtn").onclick = () => {
+  stats = { solved: 0, streak: 0 };
+  saveStats();
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.getAttribute("data-tab");
+    ["tiles", "typing", "matrix"].forEach(id => {
+      document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+    });
+  };
+});
+
+// Trilingual UI & Vietnamese + Korean translations for Hmong course items
+const VI_LEX = {
+  "kuv": { vi: "tôi / mình", toneVi: "v (trung thăng)" },
+  "koj": { vi: "bạn", toneVi: "j (cao giáng)" },
+  "nws": { vi: "anh ấy / cô ấy / nó", toneVi: "s (thấp)" },
+  "peb": { vi: "chúng tôi / chúng ta", toneVi: "b (cao)" },
+  "nej": { vi: "các bạn", toneVi: "j (cao giáng)" },
+  "lawv": { vi: "họ", toneVi: "v (trung thăng)" },
+  "yuav": { vi: "sẽ (tương lai)", toneVi: "v (trung thăng)" },
+  "tau": { vi: "đã / được (quá khứ)", toneVi: "không chữ cuối (trung)" },
+  "tab tom": { vi: "đang", toneVi: "b + m" },
+  "puas": { vi: "có… không? (từ để hỏi)", toneVi: "s (thấp)" },
+  "tsis": { vi: "không (phủ định)", toneVi: "s (thấp)" },
+  "xav": { vi: "muốn", toneVi: "v (trung thăng)" },
+  "nyiam": { vi: "thích", toneVi: "m (thấp nghẹn)" },
+  "nyob": { vi: "sống / ở / khỏe", toneVi: "b (cao)" },
+  "mus": { vi: "đi", toneVi: "s (thấp)" },
+  "kawm": { vi: "học", toneVi: "m (thấp nghẹn)" },
+  "hais": { vi: "nói", toneVi: "s (thấp)" },
+  "paub": { vi: "biết", toneVi: "b (cao)" },
+  "pom": { vi: "nhìn thấy", toneVi: "m (thấp nghẹn)" },
+  "pab": { vi: "giúp đỡ", toneVi: "b (cao)" },
+  "nyeem": { vi: "đọc", toneVi: "m (thấp nghẹn)" },
+  "noj": { vi: "ăn", toneVi: "j (cao giáng)" },
+  "haus": { vi: "uống", toneVi: "s (thấp)" },
+  "ua": { vi: "làm", toneVi: "không chữ cuối (trung)" },
+  "hu": { vi: "gọi / tên là", toneVi: "không chữ cuối (trung)" },
+  "thov": { vi: "xin / vui lòng", toneVi: "v (trung thăng)" },
+  "zoo": { vi: "tốt / khỏe", toneVi: "không chữ cuối (trung)" },
+  "lus hmoob": { vi: "tiếng H'Mông", toneVi: "s + b" },
+  "lus": { vi: "tiếng / lời nói", toneVi: "s (thấp)" },
+  "hmoob": { vi: "H'Mông", toneVi: "b (cao)" },
+  "ntawv": { vi: "sách / chữ / giấy", toneVi: "v (trung thăng)" },
+  "phau ntawv": { vi: "quyển sách", toneVi: "trung + v" },
+  "tsev": { vi: "nhà", toneVi: "v (trung thăng)" },
+  "mov": { vi: "cơm", toneVi: "v (trung thăng)" },
+  "dej": { vi: "nước", toneVi: "j (cao giáng)" },
+  "dev": { vi: "con chó", toneVi: "v (trung thăng)" },
+  "phooj ywg": { vi: "bạn bè", toneVi: "j + g" },
+  "vajtswv": { vi: "Đức Chúa Trời", toneVi: "v (trung thăng)" },
+  "yehauvas": { vi: "Giê-hô-va", toneVi: "s (thấp)" },
+  "ib": { vi: "một (1)", toneVi: "b (cao)" },
+  "ob": { vi: "hai (2)", toneVi: "b (cao)" },
+  "tus": { vi: "loại từ (người / con vật)", toneVi: "s (thấp)" },
+  "tug": { vi: "loại từ (biến âm của tus sau ib/ob/peb)", toneVi: "g (hơi thở)" },
+  "lub": { vi: "loại từ (vật tròn / ngôi nhà)", toneVi: "b (cao)" },
+  "phau": { vi: "loại từ (quyển sách)", toneVi: "không chữ cuối (trung)" },
+  "dab tsi": { vi: "cái gì?", toneVi: "b + trung" },
+  "qhov twg": { vi: "ở đâu?", toneVi: "v + g" },
+  "leej twg": { vi: "ai?", toneVi: "j + g" },
+  "muaj": { vi: "có", toneVi: "j (cao giáng)" }
+};
+
+const KO_LEX = {
+  "kuv": { ko: "나 / 저", toneKo: "v (중상승조)" },
+  "koj": { ko: "당신 / 너", toneKo: "j (고하강조)" },
+  "nws": { ko: "그 / 그녀", toneKo: "s (저평조)" },
+  "peb": { ko: "우리", toneKo: "b (고평조)" },
+  "nej": { ko: "여러분 / 너희", toneKo: "j (고하강조)" },
+  "lawv": { ko: "그들", toneKo: "v (중상승조)" },
+  "yuav": { ko: "~할 것이다 (미래)", toneKo: "v (중상승조)" },
+  "tau": { ko: "~했다 (과거/완료)", toneKo: "무표기 (중평조)" },
+  "tab tom": { ko: "지금 ~하는 중이다", toneKo: "b + m" },
+  "puas": { ko: "~입니까? (의문사)", toneKo: "s (저평조)" },
+  "tsis": { ko: "안 / ~하지 않다 (부정)", toneKo: "s (저평조)" },
+  "xav": { ko: "~하고 싶다 (원하다)", toneKo: "v (중상승조)" },
+  "nyiam": { ko: "좋아하다", toneKo: "m (저하강 성문폐쇄조)" },
+  "nyob": { ko: "살다 / 지내다 / 있다", toneKo: "b (고평조)" },
+  "mus": { ko: "가다", toneKo: "s (저평조)" },
+  "kawm": { ko: "배우다 / 공부하다", toneKo: "m (저하강 성문폐쇄조)" },
+  "hais": { ko: "말하다", toneKo: "s (저평조)" },
+  "paub": { ko: "알다", toneKo: "b (고평조)" },
+  "pom": { ko: "보다", toneKo: "m (저하강 성문폐쇄조)" },
+  "pab": { ko: "돕다", toneKo: "b (고평조)" },
+  "nyeem": { ko: "읽다", toneKo: "m (저하강 성문폐쇄조)" },
+  "noj": { ko: "먹다", toneKo: "j (고하강조)" },
+  "haus": { ko: "마시다", toneKo: "s (저평조)" },
+  "ua": { ko: "하다 / 만들다", toneKo: "무표기 (중평조)" },
+  "hu": { ko: "부르다 / 이름하다", toneKo: "무표기 (중평조)" },
+  "thov": { ko: "부탁합니다 / 제발", toneKo: "v (중상승조)" },
+  "zoo": { ko: "좋다 / 잘", toneKo: "무표기 (중평조)" },
+  "lus hmoob": { ko: "몽어", toneKo: "s + b" },
+  "lus": { ko: "언어 / 말", toneKo: "s (저평조)" },
+  "hmoob": { ko: "몽족(Hmong)", toneKo: "b (고평조)" },
+  "ntawv": { ko: "책 / 글자 / 종이", toneKo: "v (중상승조)" },
+  "phau ntawv": { ko: "책 (한 권)", toneKo: "중평조 + v" },
+  "tsev": { ko: "집", toneKo: "v (중상승조)" },
+  "mov": { ko: "밥 / 음식", toneKo: "v (중상승조)" },
+  "dej": { ko: "물", toneKo: "j (고하강조)" },
+  "dev": { ko: "개 (강아지)", toneKo: "v (중상승조)" },
+  "phooj ywg": { ko: "친구", toneKo: "j + g" },
+  "vajtswv": { ko: "하느님", toneKo: "v (중상승조)" },
+  "yehauvas": { ko: "여호와", toneKo: "s (저평조)" },
+  "ib": { ko: "하나 (1)", toneKo: "b (고평조)" },
+  "ob": { ko: "둘 (2)", toneKo: "b (고평조)" },
+  "tus": { ko: "분류사 (사람/동물/긴 것)", toneKo: "s (저평조)" },
+  "tug": { ko: "분류사 (ib/ob/peb 뒤 tus의 연음형)", toneKo: "g (기식조)" },
+  "lub": { ko: "분류사 (둥근 것/사물/집)", toneKo: "b (고평조)" },
+  "phau": { ko: "분류사 (책 ‘권’)", toneKo: "무표기 (중평조)" },
+  "dab tsi": { ko: "무엇?", toneKo: "b + 무표기" },
+  "qhov twg": { ko: "어디?", toneKo: "v + g" },
+  "leej twg": { ko: "누구?", toneKo: "j + g" },
+  "muaj": { ko: "가지고 있다 / 있다", toneKo: "j (고하강조)" }
+};
+
+const VI_SENTENCES = [
+  { vi: "Bạn có khỏe không?", formulaVi: "Chủ ngữ (Koj) + Từ hỏi (puas) + Động từ (nyob) + Trạng từ (zoo)", hintVi: "Đặt 'puas' ngay trước động từ 'nyob' (giống cấu trúc: Bạn + có + khỏe + không)." },
+  { vi: "Tôi muốn học tiếng H'Mông.", formulaVi: "Chủ ngữ (Kuv) + Động từ khuyết thiếu (xav) + Động từ (kawm) + Tân ngữ (lus Hmoob)", hintVi: "Bắt đầu bằng 'Kuv xav kawm', sau đó là 'lus Hmoob' (chú ý 2 chữ o và chữ b báo thanh cao ở cuối)." },
+  { vi: "Tôi không biết.", formulaVi: "Chủ ngữ (Kuv) + Phủ định (tsis) + Động từ (paub)", hintVi: "'tsis' (không) đứng ngay trước động từ 'paub' (biết — đừng nhầm với 'pab' là giúp đỡ)." },
+  { vi: "Anh ấy / Cô ấy không về nhà.", formulaVi: "Chủ ngữ (Nws) + Phủ định (tsis) + Động từ (mus) + Nơi chốn (tsev)", hintVi: "Từ phủ định 'tsis' phải đứng trước động từ 'mus' (đi)." },
+  { vi: "Chúng tôi sẽ đọc quyển sách.", formulaVi: "Chủ ngữ (Peb) + Tương lai (yuav) + Động từ (nyeem) + Loại từ (phau) + Danh từ (ntawv)", hintVi: "Dùng 'yuav' (sẽ) trước động từ và 'phau' (quyển/cuốn) trước 'ntawv' (sách)." },
+  { vi: "Tôi đã ăn cơm.", formulaVi: "Chủ ngữ (Kuv) + Quá khứ (tau) + Động từ (noj) + Tân ngữ (mov)", hintVi: "Dùng 'tau' (đã) trước động từ 'noj' (ăn)." },
+  { vi: "Bạn có nói tiếng H'Mông không?", formulaVi: "Chủ ngữ (Koj) + Từ hỏi (puas) + Động từ (hais) + Tân ngữ (lus Hmoob)", hintVi: "Đặt 'puas' ngay trước động từ 'hais' (nói)." },
+  { vi: "Bạn sống ở đâu?", formulaVi: "Chủ ngữ (Koj) + Động từ (nyob) + Ở đâu (qhov twg)", hintVi: "Trong tiếng H'Mông (giống tiếng Việt), 'qhov twg' (ở đâu) đứng ở cuối câu và KHÔNG dùng 'puas'!" },
+  { vi: "Bạn đang làm gì?", formulaVi: "Chủ ngữ (Koj) + Động từ (ua) + Cái gì (dab tsi)", hintVi: "Đặt 'dab tsi' (cái gì) sau động từ 'ua' (làm) — rất giống trật tự tiếng Việt!" },
+  { vi: "Tôi nhìn thấy một người bạn.", formulaVi: "Chủ ngữ (Kuv) + Động từ (pom) + Số đếm (ib) + Loại từ (tug) + Danh từ (phooj ywg)", hintVi: "Sau số 'ib' (một), loại từ 'tus' biến âm thành 'tug'!" },
+  { vi: "Họ có hai quyển sách.", formulaVi: "Chủ ngữ (Lawv) + Động từ (muaj) + Số đếm (ob) + Loại từ (phau) + Danh từ (ntawv)", hintVi: "Số đếm (ob = 2) + Loại từ chỉ sách (phau = quyển) + Danh từ (ntawv = sách)." },
+  { vi: "Xin hãy giúp tôi.", formulaVi: "Lời thỉnh cầu (Thov) + Động từ (pab) + Tân ngữ (kuv)", hintVi: "'Thov' = xin vui lòng; 'pab' = giúp đỡ ('paub' = biết)." },
+  { vi: "Chúng tôi muốn giúp bạn.", formulaVi: "Chủ ngữ (Peb) + Muốn (xav) + Giúp (pab) + Bạn (koj)", hintVi: "Peb (chúng tôi) + xav (muốn) + pab (giúp) + koj (bạn)." }
+];
+
+const KO_SENTENCES = [
+  { ko: "잘 지내시나요? (안녕하신가요?)", formulaKo: "주어 (Koj) + 의문입자 (puas) + 동사 (nyob) + 부사 (zoo)", hintKo: "의문 입자 'puas'를 동사 'nyob' 바로 앞에 놓으세요." },
+  { ko: "저는 몽어를 배우고 싶습니다.", formulaKo: "주어 (Kuv) + 조동사 (xav) + 동사 (kawm) + 목적어 (lus Hmoob)", hintKo: "'Kuv xav kawm'(나는 배우고 싶다) 뒤에 'lus Hmoob'(몽어, 이중모음 oo와 끝 성조 b 유의)을 배열하세요." },
+  { ko: "저는 모릅니다.", formulaKo: "주어 (Kuv) + 부정 (tsis) + 동사 (paub)", hintKo: "부정어 'tsis'를 동사 'paub'(알다 — 돕다인 'pab'과 구별!) 바로 앞에 놓으세요." },
+  { ko: "그/그녀는 집에 가지 않습니다.", formulaKo: "주어 (Nws) + 부정 (tsis) + 동사 (mus) + 장소 (tsev)", hintKo: "부정어 'tsis'는 반드시 동사 'mus'(가다) 앞에 와야 합니다." },
+  { ko: "우리는 그 책을 읽을 것입니다.", formulaKo: "주어 (Peb) + 미래 (yuav) + 동사 (nyeem) + 분류사 (phau) + 명사 (ntawv)", hintKo: "미래 시제 'yuav'를 동사 앞에 쓰고, 책 분류사 'phau'를 'ntawv' 앞에 놓으세요." },
+  { ko: "저는 밥을 먹었습니다.", formulaKo: "주어 (Kuv) + 과거 (tau) + 동사 (noj) + 목적어 (mov)", hintKo: "완료/과거를 나타내는 'tau'를 동사 'noj'(먹다) 앞에 놓으세요." },
+  { ko: "당신은 몽어를 할 줄 아시나요?", formulaKo: "주어 (Koj) + 의문입자 (puas) + 동사 (hais) + 목적어 (lus Hmoob)", hintKo: "'puas'를 동사 'hais'(말하다) 바로 앞에 놓으세요." },
+  { ko: "어디에 사시나요?", formulaKo: "주어 (Koj) + 동사 (nyob) + 어디 (qhov twg)", hintKo: "몽어에서 '어디'(qhov twg)는 문장 맨 끝에 위치하며, 의문사 질문에는 'puas'를 쓰지 않습니다!" },
+  { ko: "무엇을 하고 계시나요?", formulaKo: "주어 (Koj) + 동사 (ua) + 무엇 (dab tsi)", hintKo: "'무엇'(dab tsi)을 동사 'ua'(하다) 뒤에 놓으세요." },
+  { ko: "나는 친구 한 명을 봅니다.", formulaKo: "주어 (Kuv) + 동사 (pom) + 숫자 (ib) + 분류사 (tug) + 명사 (phooj ywg)", hintKo: "숫자 'ib'(1) 뒤에서는 분류사 'tus'가 성조 연음 규칙에 따라 'tug'로 바뀝니다!" },
+  { ko: "그들은 책 두 권을 가지고 있습니다.", formulaKo: "주어 (Lawv) + 동사 (muaj) + 숫자 (ob) + 분류사 (phau) + 명사 (ntawv)", hintKo: "숫자 (ob = 2) + 책 분류사 (phau = 권) + 명사 (ntawv = 책) 순서로 배열하세요." },
+  { ko: "저를 도와주세요.", formulaKo: "정중한 요청 (Thov) + 동사 (pab) + 목적어 (kuv)", hintKo: "'Thov'는 부탁합니다(제발), 'pab'은 돕다입니다 ('paub'은 알다)." },
+  { ko: "우리는 당신을 돕고 싶습니다.", formulaKo: "주어 (Peb) + 조동사 (xav) + 동사 (pab) + 목적어 (koj)", hintKo: "Peb (우리) + xav (~하고 싶다) + pab (돕다) + koj (당신) 순서입니다." }
+];
+
+const VI_SLOTS = [
+  { titleVi: "1. Chủ ngữ", itemsVi: ["Tôi", "Bạn", "Anh/Cô ấy", "Chúng tôi", "Họ"] },
+  { titleVi: "2. Thời/Thể", itemsVi: ["(hiện tại)", "sẽ", "đã", "đang"] },
+  { titleVi: "3. Nghi vấn", itemsVi: ["(câu kể)", "có… không?"] },
+  { titleVi: "4. Phủ định", itemsVi: ["(khẳng định)", "không"] },
+  { titleVi: "5. Động từ", itemsVi: ["học", "nói", "đọc", "giúp", "đi", "ở/sống"] },
+  { titleVi: "6. Tân ngữ", itemsVi: ["tiếng H'Mông", "quyển sách", "một người bạn", "nhà", "khỏe/tốt"] }
+];
+
+const KO_SLOTS = [
+  { titleKo: "1. 주어 (Subject)", itemsKo: ["나 (저)", "당신", "그/그녀", "우리", "그들"] },
+  { titleKo: "2. 시제/상 (Tense)", itemsKo: ["(현재)", "미래 (~할 것)", "과거 (~했다)", "진행 (~하는 중)"] },
+  { titleKo: "3. 의문 (Question)", itemsKo: ["(평서문)", "[의문문?]"] },
+  { titleKo: "4. 부정 (Negation)", itemsKo: ["(긍정문)", "안 (~하지 않다)"] },
+  { titleKo: "5. 동사 (Verb)", itemsKo: ["배우다", "말하다", "읽다", "돕다", "가다", "머물다/지내다"] },
+  { titleKo: "6. 목적어/보어 (Object)", itemsKo: ["몽어", "책", "친구 한 명", "집", "잘 (건강히)"] }
+];
+
+PACKS.hmong.lexicon.forEach(item => {
+  const key = item.w.toLowerCase();
+  const mVi = VI_LEX[key];
+  const mKo = KO_LEX[key];
+  item.enOrig = item.en;
+  item.toneOrig = item.tone;
+  item.vi = mVi ? mVi.vi : item.en;
+  item.toneVi = mVi ? mVi.toneVi : item.tone;
+  item.ko = mKo ? mKo.ko : item.en;
+  item.toneKo = mKo ? mKo.toneKo : item.tone;
+});
+
+PACKS.hmong.sentences.forEach((s, idx) => {
+  const mVi = VI_SENTENCES[idx];
+  const mKo = KO_SENTENCES[idx];
+  s.enOrig = s.en;
+  s.formulaOrig = s.formula;
+  s.hintOrig = s.hint;
+  if (mVi) {
+    s.vi = mVi.vi;
+    s.formulaVi = mVi.formulaVi;
+    s.hintVi = mVi.hintVi;
+  }
+  if (mKo) {
+    s.ko = mKo.ko;
+    s.formulaKo = mKo.formulaKo;
+    s.hintKo = mKo.hintKo;
+  }
+});
+
+PACKS.hmong.slots.forEach((col, cIdx) => {
+  col.titleOrig = col.title;
+  col.titleVi = VI_SLOTS[cIdx] ? VI_SLOTS[cIdx].titleVi : col.title;
+  col.titleKo = KO_SLOTS[cIdx] ? KO_SLOTS[cIdx].titleKo : col.title;
+  col.items.forEach((it, iIdx) => {
+    it.enOrig = it.en;
+    it.vi = (VI_SLOTS[cIdx] && VI_SLOTS[cIdx].itemsVi[iIdx]) ? VI_SLOTS[cIdx].itemsVi[iIdx] : it.en;
+    it.ko = (KO_SLOTS[cIdx] && KO_SLOTS[cIdx].itemsKo[iIdx]) ? KO_SLOTS[cIdx].itemsKo[iIdx] : it.en;
+  });
+});
+
+let uiLang = localStorage.getItem("hmong_ui_lang") || "en";
+
+// Override saveStats & renderMatrix so they use active uiLang
+saveStats = function() {
+  localStorage.setItem("ulgt_stats", JSON.stringify(stats));
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  if (lang === "vi") {
+    document.getElementById("scoreDisplay").textContent = `Đã giải: ${stats.solved} | Chuỗi đúng: ${stats.streak}`;
+  } else if (lang === "ko") {
+    document.getElementById("scoreDisplay").textContent = `해결: ${stats.solved} | 연속 정답: ${stats.streak}`;
+  } else {
+    document.getElementById("scoreDisplay").textContent = `Solved: ${stats.solved} | Streak: ${stats.streak}`;
+  }
+};
+
+const origRenderMatrix = renderMatrix;
+renderMatrix = function() {
+  origRenderMatrix();
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  if (currentLang === "hmong" && (lang === "vi" || lang === "ko")) {
+    const slots = PACKS.hmong.slots;
+    const hmParts = [];
+    const glossParts = [];
+    slots.forEach((col, cIdx) => {
+      const pick = col.items[matrixSelections[cIdx]] || col.items[0];
+      if (pick.hm) {
+        hmParts.push(pick.hm);
+        glossParts.push(pick.en);
+      }
+    });
+    const isQuestion = hmParts.includes("puas");
+    const prefix = lang === "vi" ? "Trật tự từng từ: " : "어순 구조 (직역): ";
+    document.getElementById("matrixOutputEn").textContent = prefix + glossParts.join(" + ") + (isQuestion ? "?" : "");
+  }
+};
+
+function setUILang(rawLang) {
+  const lang = (rawLang === "vi" || rawLang === "ko") ? rawLang : "en";
+  uiLang = lang;
+  localStorage.setItem("hmong_ui_lang", lang);
+  document.getElementById("uiBtnEn").classList.toggle("active", lang === "en");
+  document.getElementById("uiBtnVi").classList.toggle("active", lang === "vi");
+  const btnKo = document.getElementById("uiBtnKo");
+  if (btnKo) btnKo.classList.toggle("active", lang === "ko");
+
+  const isVi = lang === "vi";
+  const isKo = lang === "ko";
+
+  document.getElementById("backHubLink").textContent = isVi
+    ? "← Quay lại Trang Chủ Bộ Công Cụ"
+    : (isKo ? "← 실습 도구 홈으로 돌아가기" : "← Back to Course Practice Hub");
+  document.querySelector("h1").textContent = isVi
+    ? "Công Cụ Tạo Câu & Kiểm Tra Ngữ Pháp Đa Năng"
+    : (isKo ? "다목적 문장 생성 및 문법 진단 도구" : "Universal Language Generator Tool");
+  document.querySelector(".subtitle").textContent = isVi
+    ? "Ghép Câu & Kiểm Tra Ngữ Pháp Tiếng H'Mông Trắng (RPA) — Khóa Học 10 Ngày"
+    : (isKo ? "백몽어(RPA) 문장 조립 및 실시간 문법·성조 검사기 — 10일 과정 실습 도구" : "Sentence Builder & Diagnostic Grammar Checker — 10-Day Course Practice Suite");
+
+  const resetBtn = document.getElementById("resetStatsBtn");
+  if (resetBtn) resetBtn.textContent = isVi ? "Đặt lại" : (isKo ? "초기화" : "Reset");
+
+  const langPackLabel = document.getElementById("langPackLabel");
+  if (langPackLabel) langPackLabel.textContent = isVi ? "Gói Ngôn Ngữ:" : (isKo ? "언어 팩:" : "Language Pack:");
+  const lessonPatternLabel = document.getElementById("lessonPatternLabel");
+  if (lessonPatternLabel) lessonPatternLabel.textContent = isVi ? "Mẫu Câu Bài Học:" : (isKo ? "학습 문형:" : "Lesson Pattern:");
+
+  // Swap lexicon active language strings
+  PACKS.hmong.lexicon.forEach(item => {
+    item.en = isVi ? item.vi : (isKo ? item.ko : item.enOrig);
+    item.tone = isVi ? item.toneVi : (isKo ? item.toneKo : item.toneOrig);
+  });
+  PACKS.hmong.sentences.forEach(s => {
+    s.en = isVi ? (s.vi || s.enOrig) : (isKo ? (s.ko || s.enOrig) : s.enOrig);
+    s.formula = isVi ? (s.formulaVi || s.formulaOrig) : (isKo ? (s.formulaKo || s.formulaOrig) : s.formulaOrig);
+    s.hint = isVi ? (s.hintVi || s.hintOrig) : (isKo ? (s.hintKo || s.hintOrig) : s.hintOrig);
+  });
+  PACKS.hmong.slots.forEach(col => {
+    col.title = isVi ? col.titleVi : (isKo ? col.titleKo : col.titleOrig);
+    col.items.forEach(it => {
+      it.en = isVi ? it.vi : (isKo ? it.ko : it.enOrig);
+    });
+  });
+
+  // Update tabs & mode headings
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  if (tabBtns.length === 3) {
+    tabBtns[0].textContent = isVi ? "1. Ghép Câu Bằng Thẻ Từ" : (isKo ? "1. 단어 타일 문장 조립" : "1. Word-Tile Sentence Builder");
+    tabBtns[1].textContent = isVi ? "2. Tự Gõ Câu & Kiểm Tra Lỗi" : (isKo ? "2. 직접 문장 입력 및 문법 검사" : "2. Free-Typing Sentence Checker");
+    tabBtns[2].textContent = isVi ? "3. Bảng Ghép 6 Vị Trí Câu" : (isKo ? "3. 6칸 문장 슬롯 생성기" : "3. Universal Slot Generator");
+  }
+
+  const mode1Title = document.getElementById("mode1Title");
+  if (mode1Title) mode1Title.textContent = isVi ? "Ghép Câu Bằng Thẻ Từ" : (isKo ? "단어 타일 문장 조립기" : "Word-Tile Sentence Builder");
+  const mode1Desc = document.getElementById("mode1Desc");
+  if (mode1Desc) mode1Desc.textContent = isVi
+    ? "Nhấn vào các thẻ từ theo đúng trật tự ngữ pháp để ghép thành câu mục tiêu. Chú ý các thẻ gây nhiễu có sai thanh điệu hoặc hư từ!"
+    : (isKo ? "단어 타일을 올바른 몽어 어순(SVO)으로 눌러 목표 문장을 완성하세요. 성조나 불변화사가 다른 함정 타일에 주의하세요!" : "Tap the tiles in the right grammatical order to build the target sentence. Watch out for distractor tiles with wrong tones or particles!");
+
+  const yourSentenceLabel = document.getElementById("yourSentenceLabel");
+  if (yourSentenceLabel) yourSentenceLabel.textContent = isVi ? "Câu Của Bạn:" : (isKo ? "내가 조립한 문장:" : "Your Sentence:");
+  const wordBankLabel = document.getElementById("wordBankLabel");
+  if (wordBankLabel) wordBankLabel.textContent = isVi ? "Ngân Hàng Từ (nhấn để chọn):" : (isKo ? "단어 모음 (눌러서 추가):" : "Word Bank (tap to add):");
+
+  const mode2Title = document.getElementById("mode2Title");
+  if (mode2Title) mode2Title.textContent = isVi ? "Tự Gõ Câu & Kiểm Tra Ngữ Pháp" : (isKo ? "직접 문장 입력 및 문법·성조 진단기" : "Free-Typing Sentence & Grammar Checker");
+  const mode2Desc = document.getElementById("mode2Desc");
+  if (mode2Desc) mode2Desc.innerHTML = isVi
+    ? "Gõ câu tiếng H'Mông cho đề bài bên dưới, <strong>hoặc tự gõ bất kỳ câu nào của riêng bạn</strong> để kiểm tra trật tự từ, chữ báo thanh và loại từ."
+    : (isKo ? "아래 제시된 문장을 몽어로 번역해 입력하거나, <strong>자신이 직접 만든 아무 문장이나 입력</strong>하여 어순·성조 철자·분류사가 정확한지 확인해 보세요." : "Type the translation for the prompt below, <strong>or type any sentence of your own</strong> using the course vocabulary to test whether its word order, tone letters, and classifiers are valid.");
+
+  const quickExamplesLabel = document.getElementById("quickExamplesLabel");
+  if (quickExamplesLabel) quickExamplesLabel.textContent = isVi ? "Ví dụ kiểm tra nhanh (nhấn để điền):" : (isKo ? "빠른 테스트 예시 (누르면 자동 입력):" : "Quick test examples (tap to fill):");
+
+  const mode3Title = document.getElementById("mode3Title");
+  if (mode3Title) mode3Title.textContent = isVi ? "Bảng Ghép 6 Vị Trí Câu Đa Năng" : (isKo ? "6칸 문장 슬롯 조합 생성기" : "Universal Slot Matrix Generator");
+  const mode3Desc = document.getElementById("mode3Desc");
+  if (mode3Desc) mode3Desc.textContent = isVi
+    ? "Chọn một mục ở mỗi cột để tạo hàng trăm câu đúng ngữ pháp và quan sát cách các thành phần câu tiếng H'Mông ghép với nhau."
+    : (isKo ? "각 열에서 원하는 단어를 하나씩 선택하여 수백 가지의 올바른 몽어 문장을 만들고 어순 구조를 한눈에 익혀 보세요." : "Click one item in each column to generate hundreds of grammatically valid sentences and see how Hmong sentence slots fit together.");
+  const liveMatrixLabel = document.getElementById("liveMatrixLabel");
+  if (liveMatrixLabel) liveMatrixLabel.textContent = isVi ? "Câu Tạo Trực Tiếp" : (isKo ? "실시간 생성된 문장" : "Live Generated Sentence");
+
+  document.getElementById("sendMatrixToCheckerBtn").textContent = isVi
+    ? "Gửi Sang Công Cụ Kiểm Tra Câu"
+    : (isKo ? "문법 검사기로 보내기" : "Send to Free-Typing Checker");
+  document.getElementById("randomMatrixBtn").textContent = isVi
+    ? "Chọn Ngẫu Nhiên"
+    : (isKo ? "무작위 슬롯 선택" : "Randomize Slots");
+
+  document.getElementById("checkTilesBtn").textContent = isVi ? "Kiểm Tra Câu" : (isKo ? "문장 확인" : "Check Sentence");
+  document.getElementById("clearTilesBtn").textContent = isVi ? "Xóa Làm Lại" : (isKo ? "지우기" : "Clear");
+  document.getElementById("hintTilesBtn").textContent = isVi ? "Gợi Ý" : (isKo ? "힌트 보기" : "Show Hint");
+  document.getElementById("nextTilesBtn").textContent = isVi ? "Câu Tiếp Theo →" : (isKo ? "다음 문제 →" : "Next Prompt →");
+  document.getElementById("checkFreeBtn").textContent = isVi ? "Kiểm Tra Theo Câu Mẫu" : (isKo ? "제시문 번역 검사" : "Check My Sentence");
+  document.getElementById("checkFreeAnyBtn").textContent = isVi ? "Kiểm Tra Câu Tự Đặt" : (isKo ? "자유 문장 문법 검사" : "Test Custom Sentence");
+  document.getElementById("newTypePromptBtn").textContent = isVi ? "Đổi Câu Mẫu →" : (isKo ? "다음 제시문 →" : "Next Target →");
+  document.getElementById("freeInput").placeholder = isVi
+    ? "Gõ câu tiếng H'Mông của bạn (ví dụ: Koj puas nyob zoo hoặc Kuv xav kawm lus Hmoob)…"
+    : (isKo ? "몽어 문장을 입력하세요 (예: Koj puas nyob zoo 또는 Kuv xav kawm lus Hmoob)…" : "Type a Hmong sentence (e.g., Koj puas nyob zoo or Kuv xav kawm lus Hmoob)…");
+
+  // Translate Student Code Sync Bar & Custom Vocab section
+  const syncTitle = document.getElementById("syncBarTitle");
+  if (syncTitle) {
+    syncTitle.innerHTML = isVi
+      ? "<span>☁️ Đồng Bộ Mã Học Viên &amp; Từ Vựng Cá Nhân</span>"
+      : (isKo ? "<span>☁️ 학생 코드 및 개인 단어장 클라우드 동기화</span>" : "<span>☁️ Student Code &amp; Personal Vocabulary Sync</span>");
+  }
+
+  const codeInput = document.getElementById("studentCodeInput");
+  if (codeInput) {
+    codeInput.placeholder = isVi ? "Nhập mã (VD: HMOOB-01)" : (isKo ? "학생 코드 입력 (예: HMOOB-01)" : "Enter your code (e.g. HMOOB-01)");
+  }
+  const connectBtn = document.getElementById("connectCodeBtn");
+  if (connectBtn) {
+    connectBtn.textContent = isVi ? "Kết Nối Mã Học Viên" : (isKo ? "학생 코드 연결 / 불러오기" : "Load / Connect Code");
+  }
+  const syncSubnote = document.getElementById("syncBarSubnote");
+  if (syncSubnote) {
+    syncSubnote.textContent = isVi
+      ? "Nhập Mã Học Viên cá nhân của bạn (ví dụ: HMOOB-01) để lưu từ vựng cá nhân an toàn ngay cả khi đổi trình duyệt hoặc thiết bị."
+      : (isKo
+          ? "본인의 개인 학생 코드(예: HMOOB-01)를 입력하면 브라우저를 초기화하거나 기기를 바꿔도 나만의 단어장이 안전하게 유지됩니다."
+          : "Enter your personal Student Code (e.g. HMOOB-01) so your custom vocabulary stays saved across browsers and devices.");
+  }
+  const vocabSummary = document.getElementById("vocabBuilderSummary");
+  if (vocabSummary) {
+    vocabSummary.textContent = isVi
+      ? "Bảng Ngữ Pháp Tham Khảo & Bộ Từ Vựng Cá Nhân (Nhấn để Mở/Đóng)"
+      : (isKo ? "어순 문법 요약표 & 나만의 단어장 추가 (클릭하여 열기/닫기)" : "Course Grammar Reference & Custom Vocabulary Builder (Click to Expand)");
+  }
+  const vocabIntro = document.getElementById("vocabBuilderIntro");
+  if (vocabIntro) {
+    vocabIntro.textContent = isVi
+      ? "Thêm từ mới mỗi ngày trong khóa học 10 ngày để Công Cụ Kiểm Tra Câu tự động nhận diện và lưu theo Mã Học Viên của bạn:"
+      : (isKo
+          ? "10일 과정 동안 매일 배운 새 단어를 추가하세요. 자유 문장 검사기가 자동으로 인식하며 내 학생 코드에 저장됩니다:"
+          : "Add your own words from each day of the 10-day course so the Free-Typing Checker recognizes them automatically and saves them to your Student Code:");
+  }
+  const newWordHm = document.getElementById("newWordHm");
+  if (newWordHm) {
+    newWordHm.placeholder = isVi ? "Từ tiếng H'Mông (VD: phooj ywg)" : (isKo ? "몽어 단어 (예: phooj ywg)" : "Hmong word (e.g., phooj ywg)");
+  }
+  const newWordEn = document.getElementById("newWordEn");
+  if (newWordEn) {
+    newWordEn.placeholder = isVi
+      ? "Nghĩa tiếng Việt / Anh (VD: bạn bè)"
+      : (isKo ? "한국어 / 영어 뜻 (예: 친구 / friend)" : "Meaning (English / Tiếng Việt / 한국어)");
+  }
+  const roleSelect = document.getElementById("newWordRole");
+  if (roleSelect && roleSelect.options.length === 5) {
+    roleSelect.options[0].textContent = isVi ? "Chủ ngữ / Đại từ" : (isKo ? "주어 / 대명사" : "Subject / Pronoun");
+    roleSelect.options[1].textContent = isVi ? "Động từ" : (isKo ? "동사" : "Verb");
+    roleSelect.options[2].textContent = isVi ? "Tân ngữ / Danh từ" : (isKo ? "목적어 / 명사" : "Object / Noun");
+    roleSelect.options[3].textContent = isVi ? "Nơi chốn" : (isKo ? "장소" : "Place");
+    roleSelect.options[4].textContent = isVi ? "Tính từ / Trạng từ" : (isKo ? "형용사 / 부사" : "Adjective / Adverb");
+  }
+  const addWordBtn = document.getElementById("addWordBtn");
+  if (addWordBtn) {
+    addWordBtn.textContent = isVi ? "Thêm Từ" : (isKo ? "단어 추가" : "Add Word");
+  }
+  const syncNowBtn = document.getElementById("syncNowBtn");
+  if (syncNowBtn) {
+    syncNowBtn.textContent = isVi ? "☁️ Đồng Bộ Ngay" : (isKo ? "☁️ 지금 동기화" : "☁️ Sync Now");
+  }
+  const exportBtn = document.getElementById("exportWordsBtn");
+  if (exportBtn) {
+    exportBtn.textContent = isVi ? "⬇ Xuất Tệp Sao Lưu (.json)" : (isKo ? "⬇ 백업 파일 내보내기 (.json)" : "⬇ Export Backup (.json)");
+  }
+  const importBtn = document.getElementById("importWordsBtn");
+  if (importBtn) {
+    importBtn.textContent = isVi ? "⬆ Nhập Tệp Sao Lưu (.json)" : (isKo ? "⬆ 백업 파일 불러오기 (.json)" : "⬆ Import Backup (.json)");
+  }
+
+  saveStats();
+  syncCustomWordsIntoLexicon();
+  renderCustomWordsUI();
+  loadChallenge();
+  renderMatrix();
+}
+
+const origDiagnose = diagnoseSentence;
+diagnoseSentence = function(inputStr, targetItem) {
+  const res = origDiagnose(inputStr, targetItem);
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  if (lang === "vi") {
+    if (res.title === "Empty Sentence") {
+      res.title = "Chưa Nhập Câu";
+      res.msg = "Vui lòng chọn thẻ từ hoặc gõ một câu tiếng H'Mông trước khi kiểm tra.";
+    } else if (res.title.includes("Exact Match")) {
+      res.title = "Zoo heev! Chính Xác & Đúng Ngữ Pháp!";
+      if (targetItem) {
+        res.msg = "Câu của bạn <strong>\"" + targetItem.hm.join(" ") + "\"</strong> có nghĩa là: <em>\"" + targetItem.en + "\"</em>.";
+      }
+    } else if (res.title.includes("Right Words, Word-Order")) {
+      res.title = "Đúng Từ Vựng Nhưng Cần Đổi Trật Tự Từ";
+      res.msg = "Trong tiếng H'Mông, từ để hỏi <code>puas</code> và từ phủ định <code>tsis</code> phải đứng ngay <strong>trước</strong> động từ! Công thức: <code>" + (targetItem ? targetItem.formula : "") + "</code>.";
+    } else if (res.title.includes("Tone Sandhi") || res.title.includes("Classifier Tone Change")) {
+      res.title = "Quy Tắc Biến Âm Loại Từ: tus → tug";
+      res.msg = "Cấu trúc rất tốt! Chỉ lưu ý quy tắc biến âm: sau các số đếm <code>ib, ob, peb</code> (1, 2, 3), loại từ <code>tus</code> đổi chữ báo thanh cuối thành <strong><code>tug</code></strong> (ví dụ: <code>ib tug phooj ywg</code>).";
+    } else if (res.title.includes("Tone / Spelling Check")) {
+      res.title = res.title.replace("Tone / Spelling Check on", "Kiểm Tra Thanh Điệu / Chính Tả Từ");
+      res.msg = res.msg
+        .replace("Almost there! You wrote", "Sắp đúng rồi! Bạn đã viết")
+        .replace("instead of", "thay vì")
+        .replace("In White Hmong RPA, the final consonant marks the tone and changes the meaning.", "Trong chữ H'Mông RPA, chữ cái cuối dùng để báo thanh điệu và làm thay đổi nghĩa của từ.");
+    } else if (res.title.includes("Negation 'tsis' Goes Before")) {
+      res.title = "Lỗi Trật Tự Từ: 'tsis' (không) Phải Đứng Trước Động Từ";
+      res.msg = "Trong tiếng H'Mông (giống tiếng Việt), từ phủ định <code>tsis</code> phải đặt ngay <strong>trước</strong> động từ.";
+    } else if (res.title.includes("Question Particle 'puas' Goes Before")) {
+      res.title = "Lỗi Trật Tự Từ: 'puas' Phải Đứng Trước Động Từ";
+      res.msg = "Trong câu hỏi Có/Không tiếng H'Mông, từ để hỏi <code>puas</code> luôn đứng ngay <strong>trước</strong> động từ chính.";
+    } else if (res.title.includes("Possible Tone or Spelling Typo")) {
+      res.title = res.title.replace("Possible Tone or Spelling Typo:", "Có Thể Nhầm Thanh Điệu Hoặc Chính Tả:");
+      res.msg = res.msg
+        .replace("Did you mean", "Có phải ý bạn là")
+        .replace("Check the vowel or final tone letter.", "Hãy kiểm tra lại nguyên âm hoặc chữ cái báo thanh ở cuối từ.");
+    } else if (res.title.includes("Unrecognized Word:")) {
+      res.title = res.title.replace("Unrecognized Word:", "Từ Chưa Có Trong Bộ Từ Vựng:");
+      res.msg = "Từ này chưa có trong bộ từ vựng mặc định. Nếu đây là từ mới trong khóa học, bạn có thể thêm vào <strong>Bộ Từ Vựng Cá Nhân</strong> bên dưới!";
+    } else if (res.title === "Grammatically Valid Sentence!") {
+      res.title = "Câu Hợp Lệ & Đúng Ngữ Pháp!";
+      res.msg = "Câu của bạn tuân thủ đúng trật tự ngữ pháp tiếng H'Mông Trắng (RPA)!";
+    }
+  } else if (lang === "ko") {
+    if (res.title === "Empty Sentence") {
+      res.title = "문장이 비어 있습니다";
+      res.msg = "확인하기 전에 단어 타일을 선택하거나 몽어 문장을 입력해 주세요.";
+    } else if (res.title.includes("Exact Match")) {
+      res.title = "Zoo heev! 정확히 일치하며 문법적으로 완벽합니다!";
+      if (targetItem) {
+        res.msg = "작성하신 문장 <strong>\"" + targetItem.hm.join(" ") + "\"</strong>의 뜻은 <em>\"" + targetItem.en + "\"</em>입니다.";
+      }
+    } else if (res.title.includes("Right Words, Word-Order")) {
+      res.title = "단어는 맞지만 어순 조정이 필요합니다";
+      res.msg = "몽어에서는 의문 입자 <code>puas</code>와 부정어 <code>tsis</code>가 반드시 동사 <strong>바로 앞</strong>에 와야 합니다! 공식: <code>" + (targetItem ? targetItem.formula : "") + "</code>.";
+    } else if (res.title.includes("Tone Sandhi") || res.title.includes("Classifier Tone Change")) {
+      res.title = "분류사 성조 연음 규칙 (Sandhi): tus → tug";
+      res.msg = "문장 구조가 훌륭합니다! 한 가지 성조 변화 규칙만 기억하세요: 숫자 <code>ib, ob, peb</code> (1, 2, 3) 뒤에서는 분류사 <code>tus</code>의 끝 성조 글자가 <strong><code>tug</code></strong>로 바뀝니다 (예: <code>ib tug phooj ywg</code>).";
+    } else if (res.title.includes("Tone / Spelling Check")) {
+      res.title = res.title.replace("Tone / Spelling Check on", "성조 / 철자 확인:");
+      res.msg = res.msg
+        .replace("Almost there! You wrote", "거의 다 왔습니다! 입력하신 단어:")
+        .replace("instead of", "→ 올바른 단어:")
+        .replace("In White Hmong RPA, the final consonant marks the tone and changes the meaning.", "백몽어(RPA)에서 단어 끝 자음은 성조를 나타내며 단어의 뜻을 바꿉니다.");
+    } else if (res.title.includes("Negation 'tsis' Goes Before")) {
+      res.title = "어순 오류: 부정어 'tsis'는 동사 앞에 위치합니다";
+      res.msg = "몽어에서 부정어 <code>tsis</code>(안/못)는 반드시 동사 <strong>바로 앞</strong>에 놓아야 합니다.";
+    } else if (res.title.includes("Question Particle 'puas' Goes Before")) {
+      res.title = "어순 오류: 의문 입자 'puas'는 동사 앞에 위치합니다";
+      res.msg = "몽어 예/아니오 의문문에서 <code>puas</code>는 항상 본동사 <strong>바로 앞</strong>에 위치합니다.";
+    } else if (res.title.includes("Don't Combine 'puas' with Content Question Words")) {
+      res.title = "의문문 규칙: 의문사 질문에는 'puas'를 함께 쓰지 않습니다";
+      res.msg = "<code>puas</code>는 예/아니오 질문에만 사용합니다. <em>무엇</em>(<code>dab tsi</code>), <em>어디</em>(<code>qhov twg</code>), <em>누구</em>(<code>leej twg</code>)를 물을 때는 <code>puas</code>를 빼세요!";
+    } else if (res.title.includes("Possible Tone or Spelling Typo")) {
+      res.title = res.title.replace("Possible Tone or Spelling Typo:", "성조 또는 철자 오타 가능성:");
+      res.msg = res.msg
+        .replace("Did you mean", "혹시 다음 단어를 의도하셨나요:")
+        .replace("Check the vowel or final tone letter.", "모음 철자나 단어 끝의 성조 표시 알파벳을 확인해 보세요.");
+    } else if (res.title.includes("Unrecognized Word:")) {
+      res.title = res.title.replace("Unrecognized Word:", "미등록 단어:");
+      res.msg = "기본 단어장에 없는 단어입니다. 수업에서 배운 새 단어라면 아래 <strong>나만의 단어장 추가</strong>에서 추가해 보세요!";
+    } else if (res.title.includes("Incomplete Sentence")) {
+      res.title = "불완전한 문장 (동사 누락)";
+      res.msg = "완전한 몽어 문장에는 동작이나 상태를 나타내는 동사(예: <code>nyob, mus, kawm, hais, paub, pab</code>)가 필요합니다.";
+    } else if (res.title === "Grammatically Valid Sentence!") {
+      res.title = "문법적으로 올바른 문장입니다!";
+      res.msg = "작성하신 문장이 백몽어(RPA) 어순과 문법 규칙에 정확히 부합합니다!";
+    }
+  }
+  return res;
+};
+
+
+const origLoadChallenge = loadChallenge;
+loadChallenge = function() {
+  origLoadChallenge();
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const list = getFilteredSentences();
+  const item = list[currentIdx] || list[0];
+  if (!item) return;
+  if (lang === "vi") {
+    document.getElementById("tilePatternLabel").textContent = `Mẫu câu: ${item.cat.toUpperCase()}`;
+    document.getElementById("tileFormula").textContent = `Công thức: ${item.formula}`;
+    document.getElementById("typePatternLabel").textContent = `Câu mẫu thử thách (${item.cat.toUpperCase()})`;
+    document.getElementById("typeFormula").textContent = `Công thức: ${item.formula}`;
+  } else if (lang === "ko") {
+    document.getElementById("tilePatternLabel").textContent = `문형: ${item.cat.toUpperCase()}`;
+    document.getElementById("tileFormula").textContent = `공식: ${item.formula}`;
+    document.getElementById("typePatternLabel").textContent = `번역 도전 과제 (${item.cat.toUpperCase()})`;
+    document.getElementById("typeFormula").textContent = `공식: ${item.formula}`;
+  }
+};
+
+const origRenderTiles = renderTiles;
+renderTiles = function() {
+  origRenderTiles();
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  if (selectedTiles.length === 0) {
+    const well = document.getElementById("sentenceWell");
+    if (well) {
+      const msg = lang === "vi"
+        ? "Nhấn vào các thẻ từ bên dưới để ghép thành câu của bạn…"
+        : (lang === "ko" ? "아래 단어 타일을 순서대로 눌러 문장을 조립하세요…" : "Tap word tiles below to assemble your sentence…");
+      well.innerHTML = `<span class="well-placeholder">${msg}</span>`;
+    }
+  }
+};
+
+document.getElementById("hintTilesBtn").onclick = () => {
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const list = getFilteredSentences();
+  const target = list[currentIdx];
+  const title = lang === "vi" ? "Gợi Ý Ngữ Pháp" : (lang === "ko" ? "문법 힌트" : "Grammar Hint");
+  const firstWordLbl = lang === "vi" ? "Từ đầu tiên" : (lang === "ko" ? "첫 번째 단어" : "First word");
+  showFeedback("tileFeedback", {
+    status: "warn",
+    title,
+    msg: `${target.hint}<br><small>${firstWordLbl}: <strong>${target.hm[0]}</strong></small>`
+  });
+};
+
+const REF_TABLE_HTML = {
+  en: `<thead><tr><th>Slot Order</th><th>Role</th><th>White Hmong (RPA) Examples</th><th>Grammar Rule</th></tr></thead>
+       <tbody>
+         <tr><td>1. Subject</td><td>Pronoun / Noun</td><td><code>kuv</code> (I), <code>koj</code> (you), <code>nws</code> (he/she), <code>peb</code> (we), <code>nej</code> (you pl.), <code>lawv</code> (they)</td><td>Starts the clause (SVO order).</td></tr>
+         <tr><td>2. Tense / Aspect</td><td>Time Marker</td><td><code>yuav</code> (will), <code>tau</code> (did/got), <code>tab tom</code> (currently -ing)</td><td>Placed after Subject, before <code>puas</code> / <code>tsis</code> / Verb.</td></tr>
+         <tr><td>3. Question</td><td>Yes/No Particle</td><td><code>puas</code> (do/does/is/are?)</td><td>Placed directly before the verb (or before <code>tsis</code> / modal).</td></tr>
+         <tr><td>4. Negation</td><td>Negative Particle</td><td><code>tsis</code> (not / do not)</td><td>Placed right before the verb: <code>Kuv tsis paub</code>.</td></tr>
+         <tr><td>5. Verb Chain</td><td>Modal + Main Verb</td><td><code>xav</code> (want), <code>nyiam</code> (like), <code>kawm</code> (learn), <code>hais</code> (speak), <code>mus</code> (go), <code>nyob</code> (live/be), <code>pab</code> (help), <code>nyeem</code> (read), <code>pom</code> (see)</td><td>Verbs never conjugate for tense or person.</td></tr>
+         <tr><td>6. Object / Tail</td><td>Noun / Classifier / Wh-word</td><td><code>lus Hmoob</code>, <code>ib tug phooj ywg</code>, <code>ob phau ntawv</code>, <code>dab tsi</code> (what), <code>qhov twg</code> (where)</td><td>Classifiers follow <code>Number + Classifier + Noun</code>.</td></tr>
+       </tbody>`,
+  vi: `<thead><tr><th>Thứ Tự Vị Trí</th><th>Vai Trò Ngữ Pháp</th><th>Ví Dụ Tiếng H'Mông Trắng (RPA)</th><th>Quy Tắc Ngữ Pháp</th></tr></thead>
+       <tbody>
+         <tr><td>1. Chủ ngữ</td><td>Đại từ / Danh từ</td><td><code>kuv</code> (tôi), <code>koj</code> (bạn), <code>nws</code> (anh/cô ấy), <code>peb</code> (chúng tôi), <code>nej</code> (các bạn), <code>lawv</code> (họ)</td><td>Đứng đầu câu (trật tự Chủ–Động–Tân SVO giống tiếng Việt).</td></tr>
+         <tr><td>2. Thời / Thể</td><td>Từ chỉ thời gian</td><td><code>yuav</code> (sẽ), <code>tau</code> (đã/được), <code>tab tom</code> (đang)</td><td>Đứng sau Chủ ngữ, trước <code>puas</code> / <code>tsis</code> / Động từ.</td></tr>
+         <tr><td>3. Nghi vấn</td><td>Từ hỏi Có/Không</td><td><code>puas</code> (có… không?)</td><td>Đứng ngay trước động từ chính (hoặc trước <code>tsis</code> / động từ khuyết thiếu).</td></tr>
+         <tr><td>4. Phủ định</td><td>Từ phủ định</td><td><code>tsis</code> (không)</td><td>Đặt ngay trước động từ: <code>Kuv tsis paub</code> (Tôi không biết).</td></tr>
+         <tr><td>5. Chuỗi động từ</td><td>Động từ phụ + chính</td><td><code>xav</code> (muốn), <code>nyiam</code> (thích), <code>kawm</code> (học), <code>hais</code> (nói), <code>mus</code> (đi), <code>nyob</code> (ở/khỏe), <code>pab</code> (giúp), <code>nyeem</code> (đọc), <code>pom</code> (thấy)</td><td>Động từ không bao giờ chia theo ngôi hay thì.</td></tr>
+         <tr><td>6. Tân ngữ / Đuôi</td><td>Danh từ / Loại từ / Từ để hỏi</td><td><code>lus Hmoob</code>, <code>ib tug phooj ywg</code>, <code>ob phau ntawv</code>, <code>dab tsi</code> (cái gì), <code>qhov twg</code> (ở đâu)</td><td>Cụm danh từ có số đếm: <code>Số đếm + Loại từ + Danh từ</code>.</td></tr>
+       </tbody>`,
+  ko: `<thead><tr><th>어순 위치</th><th>문법 역할</th><th>백몽어(RPA) 예시</th><th>핵심 문법 규칙</th></tr></thead>
+       <tbody>
+         <tr><td>1. 주어 (Subject)</td><td>대명사 / 명사</td><td><code>kuv</code> (나), <code>koj</code> (당신), <code>nws</code> (그/그녀), <code>peb</code> (우리), <code>nej</code> (여러분), <code>lawv</code> (그들)</td><td>문장 맨 앞에 위치합니다 (영어·중국어와 같은 SVO 어순).</td></tr>
+         <tr><td>2. 시제 / 상 (Tense)</td><td>시간 표지</td><td><code>yuav</code> (미래: ~할 것), <code>tau</code> (과거: ~했다), <code>tab tom</code> (진행: ~하는 중)</td><td>주어 뒤, <code>puas</code> / <code>tsis</code> / 동사 앞에 위치합니다.</td></tr>
+         <tr><td>3. 의문 (Question)</td><td>예/아니오 의문 입자</td><td><code>puas</code> (~입니까? / ~하나요?)</td><td>동사 바로 앞(또는 조동사 앞)에 놓아 의문문을 만듭니다.</td></tr>
+         <tr><td>4. 부정 (Negation)</td><td>부정 입자</td><td><code>tsis</code> (안 / ~하지 않다)</td><td>동사 바로 앞에 위치합니다: <code>Kuv tsis paub</code> (나는 모른다).</td></tr>
+         <tr><td>5. 동사 연쇄 (Verb)</td><td>조동사 + 본동사</td><td><code>xav</code> (~하고 싶다), <code>nyiam</code> (좋아하다), <code>kawm</code> (배우다), <code>hais</code> (말하다), <code>mus</code> (가다), <code>nyob</code> (살다/지내다), <code>pab</code> (돕다), <code>nyeem</code> (읽다), <code>pom</code> (보다)</td><td>인칭이나 시제에 따라 동사 형태가 절대 변하지 않습니다.</td></tr>
+         <tr><td>6. 목적어 / 의문사</td><td>명사 / 분류사구 / 의문사</td><td><code>lus Hmoob</code> (몽어), <code>ib tug phooj ywg</code> (친구 한 명), <code>ob phau ntawv</code> (책 두 권), <code>dab tsi</code> (무엇), <code>qhov twg</code> (어디)</td><td>수량 표현은 반드시 <code>숫자 + 분류사 + 명사</code> 순서를 따릅니다.</td></tr>
+       </tbody>`
+};
+
+const DIAG_NOTE_HTML = {
+  en: `<strong>What the Diagnostic Engine checks:</strong>
+    <ul style="margin:6px 0 0 0;padding-left:20px;">
+      <li><strong>Slot Order:</strong> <code>Subject + [Time/Aspect: yuav / tau / tab tom] + [Question: puas] + [Negation: tsis] + Verb + [Object / Classifier Phrase / Question Word]</code></li>
+      <li><strong>RPA Tone Precision:</strong> Detects near-miss tone letters (e.g. <em>nyob zo</em> vs <em>nyob zoo</em>, <em>kuv</em> vs <em>kub</em>, <em>hmoob</em> vs <em>hmob</em>).</li>
+      <li><strong>Classifier &amp; Tone Sandhi:</strong> Checks <code>Number + Classifier + Noun</code> order and reminds you when <em>tus</em> changes to <em>tug</em> after <em>ib, ob, peb</em> (e.g., <em>ib tug phooj ywg</em>).</li>
+    </ul>`,
+  vi: `<strong>Công Cụ Kiểm Tra Ngữ Pháp tự động phân tích:</strong>
+    <ul style="margin:6px 0 0 0;padding-left:20px;">
+      <li><strong>Trật Tự Vị Trí Câu:</strong> <code>Chủ ngữ + [Thời/Thể: yuav / tau / tab tom] + [Nghi vấn: puas] + [Phủ định: tsis] + Động từ + [Tân ngữ / Cụm loại từ / Từ để hỏi]</code></li>
+      <li><strong>Độ Chính Xác Thanh Điệu RPA:</strong> Phát hiện lỗi gõ nhầm nguyên âm hoặc chữ báo thanh ở cuối từ (ví dụ: <em>nyob zo</em> vs <em>nyob zoo</em>, <em>kuv</em> vs <em>kub</em>, <em>hmoob</em> vs <em>hmob</em>).</li>
+      <li><strong>Loại Từ &amp; Quy Tắc Biến Âm:</strong> Kiểm tra trật tự <code>Số đếm + Loại từ + Danh từ</code> và nhắc khi <em>tus</em> biến âm thành <em>tug</em> sau <em>ib, ob, peb</em> (ví dụ: <em>ib tug phooj ywg</em>).</li>
+    </ul>`,
+  ko: `<strong>문법 진단 엔진이 자동으로 검사하는 항목:</strong>
+    <ul style="margin:6px 0 0 0;padding-left:20px;">
+      <li><strong>문장 슬롯 어순:</strong> <code>주어 + [시제/상: yuav / tau / tab tom] + [의문: puas] + [부정: tsis] + 동사 + [목적어 / 분류사구 / 의문사]</code></li>
+      <li><strong>RPA 성조 철자 정확도:</strong> 성조 알파벳이나 모음 오타를 감지합니다 (예: <em>nyob zo</em> vs <em>nyob zoo</em>, <em>kuv</em> vs <em>kub</em>, <em>hmoob</em> vs <em>hmob</em>).</li>
+      <li><strong>분류사 및 성조 연음(Sandhi):</strong> <code>숫자 + 분류사 + 명사</code> 순서를 확인하고, 숫자 <em>ib, ob, peb</em> 뒤에서 <em>tus</em>가 <em>tug</em>로 바뀌는 연음 규칙을 안내합니다 (예: <em>ib tug phooj ywg</em>).</li>
+    </ul>`
+};
+
+const CAT_OPTIONS = {
+  en: [
+    "All Course Patterns",
+    "Core SVO (Subject + Verb + Object)",
+    "Negation (tsis / no before verb)",
+    "Tense & Aspect (yuav / tau / tab tom)",
+    "Yes / No Questions (puas)",
+    "Content Questions (dab tsi / qhov twg / leej twg)",
+    "Classifiers & Numbers (ib tug / ob phau / peb lub)",
+    "Everyday & Ministry Expressions"
+  ],
+  vi: [
+    "Tất Cả Mẫu Câu Trong Khóa Học",
+    "Cấu Trúc SVO Cơ Bản (Chủ ngữ + Động từ + Tân ngữ)",
+    "Câu Phủ Định (tsis đứng trước động từ)",
+    "Thời & Thể (yuav / tau / tab tom)",
+    "Câu Hỏi Có / Không (puas)",
+    "Câu Hỏi Có Từ Để Hỏi (dab tsi / qhov twg / leej twg)",
+    "Loại Từ & Số Đếm (ib tug / ob phau / peb lub)",
+    "Mẫu Câu Giao Tiếp & Thánh Chức Hàng Ngày"
+  ],
+  ko: [
+    "전체 과정 문형 보기",
+    "핵심 SVO 어순 (주어 + 동사 + 목적어)",
+    "부정문 (동사 앞 tsis)",
+    "시제 및 상 (yuav / tau / tab tom)",
+    "예 / 아니오 의문문 (puas)",
+    "의문사 의문문 (dab tsi / qhov twg / leej twg)",
+    "분류사 및 수량 표현 (ib tug / ob phau / peb lub)",
+    "일상 회화 및 봉사 표현"
+  ]
+};
+
+const origSetUILang = setUILang;
+setUILang = function(rawLang) {
+  const lang = (rawLang === "vi" || rawLang === "ko") ? rawLang : "en";
+  const refTbl = document.getElementById("refTable");
+  if (refTbl && REF_TABLE_HTML[lang]) refTbl.innerHTML = REF_TABLE_HTML[lang];
+  const diagBox = document.getElementById("diagNoteBox");
+  if (diagBox && DIAG_NOTE_HTML[lang]) diagBox.innerHTML = DIAG_NOTE_HTML[lang];
+  const catSel = document.getElementById("categorySelect");
+  if (catSel && CAT_OPTIONS[lang] && catSel.options.length === CAT_OPTIONS[lang].length) {
+    CAT_OPTIONS[lang].forEach((txt, idx) => { catSel.options[idx].textContent = txt; });
+  }
+  origSetUILang(lang);
+};
+
+const JA_LEX = {
+  "kuv": { ja: "私（わたし）", toneJa: "v（中昇調）" },
+  "koj": { ja: "あなた", toneJa: "j（高降調）" },
+  "nws": { ja: "彼 / 彼女", toneJa: "s（低平調）" },
+  "peb": { ja: "私たち", toneJa: "b（高平調）" },
+  "nej": { ja: "あなたたち（複数）", toneJa: "j（高降調）" },
+  "lawv": { ja: "彼ら", toneJa: "v（中昇調）" },
+  "yuav": { ja: "〜でしょう / 〜するつもり（未来）", toneJa: "v（中昇調）" },
+  "tau": { ja: "〜した / できた（過去・完了）", toneJa: "無表記（中平調）" },
+  "tab tom": { ja: "今〜している（進行）", toneJa: "b + m" },
+  "puas": { ja: "〜ですか？（疑問助詞）", toneJa: "s（低平調）" },
+  "tsis": { ja: "〜ない（否定）", toneJa: "s（低平調）" },
+  "xav": { ja: "〜したい / 思う", toneJa: "v（中昇調）" },
+  "nyiam": { ja: "好きである", toneJa: "m（低降声門閉鎖調）" },
+  "nyob": { ja: "住む / いる / 元気である", toneJa: "b（高平調）" },
+  "mus": { ja: "行く", toneJa: "s（低平調）" },
+  "kawm": { ja: "学ぶ / 勉強する", toneJa: "m（低降声門閉鎖調）" },
+  "hais": { ja: "話す / 言う", toneJa: "s（低平調）" },
+  "paub": { ja: "知る / 分かる", toneJa: "b（高平調）" },
+  "pom": { ja: "見る / 見かける", toneJa: "m（低降声門閉鎖調）" },
+  "pab": { ja: "助ける / 手伝う", toneJa: "b（高平調）" },
+  "nyeem": { ja: "読む", toneJa: "m（低降声門閉鎖調）" },
+  "noj": { ja: "食べる", toneJa: "j（高降調）" },
+  "haus": { ja: "飲む", toneJa: "s（低平調）" },
+  "ua": { ja: "する / 行う", toneJa: "無表記（中平調）" },
+  "hu": { ja: "呼ぶ / 歌う", toneJa: "無表記（中平調）" },
+  "thov": { ja: "どうか〜してください / 祈る", toneJa: "v（中昇調）" },
+  "zoo": { ja: "良い / 元気な", toneJa: "無表記（中平調）" },
+  "lus hmoob": { ja: "モン語（白モン語）", toneJa: "s + b" },
+  "lus": { ja: "言葉 / 言語", toneJa: "s（低平調）" },
+  "hmoob": { ja: "モン族（Hmong）", toneJa: "b（高平調）" },
+  "ntawv": { ja: "本 / 文字 / 紙", toneJa: "v（中昇調）" },
+  "phau ntawv": { ja: "本（一冊）", toneJa: "中平調 + v" },
+  "tsev": { ja: "家", toneJa: "v（中昇調）" },
+  "mov": { ja: "ご飯 / 食事", toneJa: "v（中昇調）" },
+  "dej": { ja: "水", toneJa: "j（高降調）" },
+  "dev": { ja: "犬", toneJa: "v（中昇調）" },
+  "phooj ywg": { ja: "友達", toneJa: "j + g" },
+  "vajtswv": { ja: "神（神様）", toneJa: "v（中昇調）" },
+  "yehauvas": { ja: "エホバ", toneJa: "s（低平調）" },
+  "ib": { ja: "1（一）", toneJa: "b（高平調）" },
+  "ob": { ja: "2（二）", toneJa: "b（高平調）" },
+  "tus": { ja: "類別詞（人・動物・細長い物）", toneJa: "s（低平調）" },
+  "tug": { ja: "類別詞（ib/ob/peb の後の tus の連濁形）", toneJa: "g（息漏れ調）" },
+  "lub": { ja: "類別詞（丸い物・建物・一般的な物）", toneJa: "b（高平調）" },
+  "phau": { ja: "類別詞（本「冊」）", toneJa: "無表記（中平調）" },
+  "dab tsi": { ja: "何（なに）？", toneJa: "b + 無表記" },
+  "qhov twg": { ja: "どこ？", toneJa: "v + g" },
+  "leej twg": { ja: "誰（だれ）？", toneJa: "j + g" },
+  "muaj": { ja: "持っている / ある", toneJa: "j（高降調）" }
+};
+
+const JA_SENTENCES = [
+  { ja: "お元気ですか？", formulaJa: "主語 (Koj) + 疑問助詞 (puas) + 動詞 (nyob) + 修飾語 (zoo)", hintJa: "疑問助詞 'puas' を動詞 'nyob' の直前に置きます。" },
+  { ja: "私はモン語を学びたいです。", formulaJa: "主語 (Kuv) + 助動詞 (xav) + 動詞 (kawm) + 目的語 (lus Hmoob)", hintJa: "'Kuv xav kawm'（私は学びたい）の後に 'lus Hmoob'（モン語、二重母音 oo と語末声調 b に注意）を続けます。" },
+  { ja: "私は分かりません（知りません）。", formulaJa: "主語 (Kuv) + 否定 (tsis) + 動詞 (paub)", hintJa: "否定語 'tsis' を動詞 'paub'（知る — 助けるの 'pab' と区別！）の直前に置きます。" },
+  { ja: "彼（彼女）は家に帰りません。", formulaJa: "主語 (Nws) + 否定 (tsis) + 動詞 (mus) + 場所 (tsev)", hintJa: "否定語 'tsis' は必ず動詞 'mus'（行く）の前に置きます。" },
+  { ja: "私たちはその本を読むつもりです。", formulaJa: "主語 (Peb) + 未来 (yuav) + 動詞 (nyeem) + 類別詞 (phau) + 名詞 (ntawv)", hintJa: "未来を表す 'yuav' を動詞の前に、本の類別詞 'phau' を 'ntawv' の前に置きます。" },
+  { ja: "私はご飯を食べました。", formulaJa: "主語 (Kuv) + 過去 (tau) + 動詞 (noj) + 目的語 (mov)", hintJa: "過去・完了を表す 'tau' を動詞 'noj'（食べる）の前に置きます。" },
+  { ja: "あなたはモン語を話しますか？", formulaJa: "主語 (Koj) + 疑問助詞 (puas) + 動詞 (hais) + 目的語 (lus Hmoob)", hintJa: "'puas' を動詞 'hais'（話す）の直前に置きます。" },
+  { ja: "どこに住んでいますか？", formulaJa: "主語 (Koj) + 動詞 (nyob) + どこ (qhov twg)", hintJa: "モン語では「どこ」(qhov twg) は文末に置き、疑問詞の質問には 'puas' を使いません！" },
+  { ja: "何をしていますか？", formulaJa: "主語 (Koj) + 動詞 (ua) + 何 (dab tsi)", hintJa: "「何」(dab tsi) を動詞 'ua'（する）の後ろに置きます。" },
+  { ja: "私は一人の友達を見かけます。", formulaJa: "主語 (Kuv) + 動詞 (pom) + 数字 (ib) + 類別詞 (tug) + 名詞 (phooj ywg)", hintJa: "数字 'ib' (1) の後ろでは、類別詞 'tus' が声調連濁により 'tug' に変わります！" },
+  { ja: "彼らは本を二冊持っています。", formulaJa: "主語 (Lawv) + 動詞 (muaj) + 数字 (ob) + 類別詞 (phau) + 名詞 (ntawv)", hintJa: "数字 (ob = 2) + 本の類別詞 (phau = 冊) + 名詞 (ntawv = 本) の語順にします。" },
+  { ja: "どうか私を助けてください。", formulaJa: "丁寧な依頼 (Thov) + 動詞 (pab) + 目的語 (kuv)", hintJa: "'Thov' = どうか〜してください、'pab' = 助ける（'paub' = 知る）。" },
+  { ja: "私たちはあなたを助けたいです。", formulaJa: "主語 (Peb) + 助動詞 (xav) + 動詞 (pab) + 目的語 (koj)", hintJa: "Peb（私たち）+ xav（〜したい）+ pab（助ける）+ koj（あなた）の順です。" }
+];
+
+const JA_SLOTS = [
+  { titleJa: "1. 主語 (Subject)", itemsJa: ["私", "あなた", "彼/彼女", "私たち", "彼ら"] },
+  { titleJa: "2. 時制/相 (Tense)", itemsJa: ["（現在）", "未来（〜するつもり）", "過去（〜した）", "進行（〜している）"] },
+  { titleJa: "3. 疑問 (Question)", itemsJa: ["（平叙文）", "［疑問文？］"] },
+  { titleJa: "4. 否定 (Negation)", itemsJa: ["（肯定文）", "〜ない（否定）"] },
+  { titleJa: "5. 動詞 (Verb)", itemsJa: ["学ぶ", "話す", "読む", "助ける", "行く", "住む/いる"] },
+  { titleJa: "6. 目的語/補語 (Object)", itemsJa: ["モン語", "本", "一人の友達", "家", "元気/良く"] }
+];
+
+PACKS.hmong.lexicon.forEach(item => {
+  const key = item.w.toLowerCase();
+  const mJa = JA_LEX[key];
+  item.ja = mJa ? mJa.ja : item.enOrig;
+  item.toneJa = mJa ? mJa.toneJa : item.toneOrig;
+});
+
+PACKS.hmong.sentences.forEach((s, idx) => {
+  const mJa = JA_SENTENCES[idx];
+  if (mJa) {
+    s.ja = mJa.ja;
+    s.formulaJa = mJa.formulaJa;
+    s.hintJa = mJa.hintJa;
+  }
+});
+
+PACKS.hmong.slots.forEach((col, cIdx) => {
+  col.titleJa = JA_SLOTS[cIdx] ? JA_SLOTS[cIdx].titleJa : col.titleOrig;
+  col.items.forEach((it, iIdx) => {
+    it.ja = (JA_SLOTS[cIdx] && JA_SLOTS[cIdx].itemsJa[iIdx]) ? JA_SLOTS[cIdx].itemsJa[iIdx] : it.enOrig;
+  });
+});
+
+REF_TABLE_HTML.ja = `<thead><tr><th>語順スロット</th><th>文法的役割</th><th>白モン語 (RPA) の例</th><th>文法ルール</th></tr></thead>
+  <tbody>
+    <tr><td>1. 主語 (Subject)</td><td>代名詞 / 名詞</td><td><code>kuv</code> (私), <code>koj</code> (あなた), <code>nws</code> (彼/彼女), <code>peb</code> (私たち), <code>nej</code> (あなたたち), <code>lawv</code> (彼ら)</td><td>文頭に置きます（英語や中国語と同じ SVO 語順）。</td></tr>
+    <tr><td>2. 時制 / 相 (Tense)</td><td>時間マーカー</td><td><code>yuav</code> (未来: 〜するつもり), <code>tau</code> (過去: 〜した), <code>tab tom</code> (進行: 今〜している)</td><td>主語の後ろ、<code>puas</code> / <code>tsis</code> / 動詞の前に置きます。</td></tr>
+    <tr><td>3. 疑問 (Question)</td><td>はい/いいえ疑問助詞</td><td><code>puas</code> (〜ですか？)</td><td>本動詞（または助動詞）の直前に置いて疑問文を作ります。</td></tr>
+    <tr><td>4. 否定 (Negation)</td><td>否定助詞</td><td><code>tsis</code> (〜ない)</td><td>動詞の直前に置きます: <code>Kuv tsis paub</code>（私は分かりません）。</td></tr>
+    <tr><td>5. 動詞連鎖 (Verb)</td><td>助動詞 + 本動詞</td><td><code>xav</code> (〜したい), <code>nyiam</code> (好き), <code>kawm</code> (学ぶ), <code>hais</code> (話す), <code>mus</code> (行く), <code>nyob</code> (住む/いる), <code>pab</code> (助ける), <code>nyeem</code> (読む), <code>pom</code> (見る)</td><td>人称や時制による動詞の活用（語形変化）は一切ありません。</td></tr>
+    <tr><td>6. 目的語 / 疑問詞</td><td>名詞 / 類別詞句 / 疑問詞</td><td><code>lus Hmoob</code> (モン語), <code>ib tug phooj ywg</code> (一人の友達), <code>ob phau ntawv</code> (二冊の本), <code>dab tsi</code> (何), <code>qhov twg</code> (どこ)</td><td>数量表現は必ず <code>数字 + 類別詞 + 名詞</code> の順になります。</td></tr>
+  </tbody>`;
+
+DIAG_NOTE_HTML.ja = `<strong>文法診断エンジンが自動チェックする項目:</strong>
+  <ul style="margin:6px 0 0 0;padding-left:20px;">
+    <li><strong>スロット語順:</strong> <code>主語 + [時制/相: yuav / tau / tab tom] + [疑問: puas] + [否定: tsis] + 動詞 + [目的語 / 類別詞句 / 疑問詞]</code></li>
+    <li><strong>RPA 声調スペル精度:</strong> 母音や語末の声調文字の入力ミスを検出します（例: <em>nyob zo</em> vs <em>nyob zoo</em>, <em>kuv</em> vs <em>kub</em>, <em>hmoob</em> vs <em>hmob</em>）。</li>
+    <li><strong>類別詞と声調連濁 (Sandhi):</strong> <code>数字 + 類別詞 + 名詞</code> の語順を確認し、数字 <em>ib, ob, peb</em> の後ろで <em>tus</em> が <em>tug</em> に変わる連濁ルールを案内します（例: <em>ib tug phooj ywg</em>）。</li>
+  </ul>`;
+
+CAT_OPTIONS.ja = [
+  "すべてのコース文型",
+  "基本 SVO 語順（主語 + 動詞 + 目的語）",
+  "否定文（動詞の前の tsis）",
+  "時制・相（yuav / tau / tab tom）",
+  "はい / いいえ疑問文（puas）",
+  "疑問詞の疑問文（dab tsi / qhov twg / leej twg）",
+  "類別詞と数量表現（ib tug / ob phau / peb lub）",
+  "日常会話と奉仕の表現"
+];
+
+// 51-Item Expanded Theocratic Terms Dataset (wol.jw.org/hmn)
+const THEOCRATIC_TERMS_51 = [
+  { hm: "Yehauvas", en: "Jehovah", vi: "Giê-hô-va", ko: "여호와", ja: "エホバ", pos: "subj", note: "God’s name" },
+  { hm: "Vajtswv", en: "God", vi: "Đức Chúa Trời / Đức Giê-hô-va", ko: "하느님", ja: "神", pos: "subj", note: "General term" },
+  { hm: "Phau Vajlugkub", en: "Bible", vi: "Kinh Thánh", ko: "성경", ja: "聖書", pos: "obj", note: "Also: Vajlugkub" },
+  { hm: "Txoj xov zoo", en: "Good news", vi: "Tin mừng", ko: "좋은 소식", ja: "良い知らせ", pos: "obj", note: "Preaching (Xov zoo)" },
+  { hm: "Lub Nceeg Vaj", en: "Kingdom", vi: "Nước Trời / Nước Đức Chúa Trời", ko: "왕국 (하느님의 왕국)", ja: "王国（神の王国）", pos: "obj", note: "Also: Nceeg Vaj" },
+  { hm: "Khixatias", en: "Christians", vi: "Người theo đạo Đấng Christ / Cơ Đốc nhân", ko: "그리스도인", ja: "クリスチャン", pos: "subj", note: "" },
+  { hm: "Txwj laus", en: "Elders", vi: "Trưởng lão", ko: "장로", ja: "長老", pos: "subj", note: "Congregation leadership" },
+  { hm: "Tub leg num", en: "Ministerial servant", vi: "Phụ tá hội thánh", ko: "봉사의 종", ja: "奉仕の僕", pos: "subj", note: "" },
+  { hm: "Koom txoos", en: "Congregation", vi: "Hội thánh", ko: "회중", ja: "会衆", pos: "obj", note: "" },
+  { hm: "Teev tiam", en: "Worship / Serve", vi: "Thờ phượng / Phụng sự", ko: "숭배하다 / 섬기다", ja: "崇拝する / 奉仕する", pos: "verb", note: "" },
+  { hm: "Kev ntseeg", en: "Faith", vi: "Đức tin", ko: "믿음", ja: "信仰", pos: "obj", note: "" },
+  { hm: "Cov kwv tij nkauj muam", en: "Brothers and sisters", vi: "Anh chị em", ko: "형제 자매들", ja: "兄弟姉妹", pos: "subj", note: "" },
+  { hm: "Tus Tswv Pluas Hmo", en: "The Lord’s Evening Meal", vi: "Bữa Tiệc Thánh của Chúa", ko: "주의 만찬", ja: "主の晩餐", pos: "obj", note: "Also called the Memorial" },
+  { hm: "Kevcai Nco Txog Yexus", en: "Memorial (of Jesus’ death)", vi: "Lễ Tưởng Niệm", ko: "기념식", ja: "記念式", pos: "obj", note: "Used in connection with the Memorial" },
+  { hm: "Npe-ee", en: "Branch office", vi: "Chi nhánh", ko: "지부 사무실 (베델)", ja: "支部事務所（ベテル）", pos: "place", note: "Organization structure" },
+  { hm: "Pab Uas Ntaus Thawj", en: "Governing Body", vi: "Hội đồng Lãnh đạo Trung ương", ko: "통치체", ja: "統治体", pos: "subj", note: "" },
+  { hm: "Tho kev", en: "Pioneer", vi: "Người tiên phong", ko: "파이오니아", ja: "開拓者（パイオニア）", pos: "subj", note: "" },
+  { hm: "Tshaj tawm", en: "Preach / Preach the good news", vi: "Rao giảng / Rao truyền tin mừng", ko: "전파하다 / 봉사하다", ja: "伝道する / 宣べ伝える", pos: "verb", note: "" },
+  { hm: "Sib txoos", en: "Meet / Congregation meeting", vi: "Nhóm họp / Buổi họp", ko: "집회 / 모이다", ja: "集会 / 集まり合う", pos: "verb", note: "" },
+  { hm: "Lub koom haum", en: "Organization", vi: "Tổ chức", ko: "조직", ja: "組織", pos: "obj", note: "" },
+  { hm: "Yehauvas Cov Tim Khawv", en: "Jehovah’s Witnesses", vi: "Nhân Chứng Giê-hô-va", ko: "여호와의 증인", ja: "エホバの証人", pos: "subj", note: "" },
+  { hm: "Yexus", en: "Jesus", vi: "Giê-su / Chúa Giê-su", ko: "예수", ja: "イエス", pos: "subj", note: "" },
+  { hm: "Xatas", en: "Satan", vi: "Sa-tan", ko: "사탄", ja: "サタン", pos: "subj", note: "" },
+  { hm: "Tub txib", en: "Apostles", vi: "Các sứ đồ", ko: "사도들", ja: "使徒たち", pos: "subj", note: "" },
+  { hm: "Kawm Vajlugkub", en: "Study the Bible", vi: "Học hỏi Kinh Thánh", ko: "성경을 연구하다", ja: "聖書を学ぶ", pos: "verb", note: "" },
+  { hm: "Teev tiam Yehauvas", en: "Worship Jehovah", vi: "Thờ phượng Đức Giê-hô-va", ko: "여호와를 숭배하다", ja: "エホバを崇拝する", pos: "verb", note: "" },
+  { hm: "Lub Tsev Nceeg Vaj", en: "Kingdom Hall", vi: "Phòng Nước Trời", ko: "왕국회관", ja: "王国会館", pos: "place", note: "Also: Tsev Nceeg Vaj" },
+  { hm: "Kev Pab Cuam", en: "Ministry / Sacred service", vi: "Thánh chức / Sự phụng sự", ko: "봉사의 직무 / 신성한 봉사", ja: "宣教 / 神聖な奉仕", pos: "obj", note: "" },
+  { hm: "Lub Hwj Huam Dawb Huv", en: "Holy spirit", vi: "Thần khí thánh", ko: "성령", ja: "聖霊", pos: "obj", note: "" },
+  { hm: "Kev Sawv Rov Los", en: "Resurrection", vi: "Sự sống lại", ko: "부활", ja: "復活", pos: "obj", note: "" },
+  { hm: "Lub Ntiaj Teb Tshiab", en: "New world", vi: "Thế giới mới", ko: "신세계", ja: "新しい世", pos: "place", note: "" },
+  { hm: "Rooj Sib Txoos", en: "Convention / Assembly", vi: "Đại hội", ko: "대회", ja: "大会", pos: "obj", note: "" },
+  { hm: "Hu Nkauj", en: "Sing songs / Kingdom songs", vi: "Hát thánh ca", ko: "노래 부르다 (왕국 노래)", ja: "賛美の歌を歌う", pos: "verb", note: "" },
+  { hm: "Qhia Vajlugkub", en: "Teach the Bible / Conduct Bible study", vi: "Dạy Kinh Thánh / Học Kinh Thánh", ko: "성경을 가르치다 / 성서 연구 사회", ja: "聖書を教える / 聖書レッスン", pos: "verb", note: "" },
+  { hm: "Cov Xaiv Tseg", en: "Anointed ones", vi: "Những người được xức dầu", ko: "기름부음받은 자들", ja: "油そそがれた者たち", pos: "subj", note: "" },
+  { hm: "Amankedoos", en: "Armageddon", vi: "Ha-ma-ghê-đôn", ko: "아마겟돈", ja: "ハルマゲドン", pos: "obj", note: "" },
+  { hm: "Lub Vaj Kaj Siab", en: "Paradise", vi: "Địa đàng / Vườn Ê-đen", ko: "낙원 (파라다이스)", ja: "楽園（パラダイス）", pos: "place", note: "" },
+  { hm: "Kev Sib Haum Xeeb", en: "Peace / Unity", vi: "Sự hòa hợp", ko: "평화 / 연합", ja: "平和 / 一致", pos: "obj", note: "" },
+  { hm: "Zam Txim", en: "Forgive", vi: "Tha thứ", ko: "용서하다", ja: "許す（赦す）", pos: "verb", note: "" },
+  { hm: "Nqe Txhiv", en: "Ransom", vi: "Giá chuộc", ko: "대속물", ja: "贖い（あがない）", pos: "obj", note: "" },
+  { hm: "Thwj Tim", en: "Disciple", vi: "Môn đồ", ko: "제자", ja: "弟子", pos: "subj", note: "" },
+  { hm: "Cov Tshaj Tawm", en: "Publishers", vi: "Người công bố", ko: "전도인", ja: "伝道者", pos: "subj", note: "" },
+  { hm: "Mus Tsev Rau Tsev", en: "House to house", vi: "Từ nhà này sang nhà khác", ko: "집집으로 (호별 봉사)", ja: "家から家へ", pos: "verb", note: "" },
+  { hm: "Rov Mus Xyuas", en: "Return visit", vi: "Thăm lại", ko: "재방문", ja: "再訪問", pos: "verb", note: "" },
+  { hm: "Phau Tsom Faj", en: "Watchtower", vi: "Tháp Canh", ko: "파수대", ja: "ものみの塔", pos: "obj", note: "" },
+  { hm: "Niaj Hnub Tshawb Nrhiav", en: "Daily Bible Reading", vi: "Đọc Kinh Thánh hằng ngày", ko: "성경을 매일 검토함", ja: "聖書を毎日調べる", pos: "obj", note: "" },
+  { hm: "Lub Koom Txoos", en: "Congregation", vi: "Hội thánh", ko: "회중", ja: "会衆", pos: "obj", note: "" },
+  { hm: "Kev Txiav Txim", en: "Judgment", vi: "Sự phán xét", ko: "심판", ja: "裁き", pos: "obj", note: "" },
+  { hm: "Lub Neej Nyob Mus Ib Txhis", en: "Everlasting life", vi: "Sự sống đời đời", ko: "영원한 생명", ja: "永遠の命", pos: "obj", note: "" },
+  { hm: "Tej Lus Samhwm", en: "Commandments", vi: "Các điều răn", ko: "계명", ja: "おきて（戒め）", pos: "obj", note: "" },
+  { hm: "Thov", en: "Pray", vi: "Cầu nguyện", ko: "기도하다", ja: "祈る", pos: "verb", note: "" },
+  { hm: "Cov Laus", en: "Older ones", vi: "Người cao tuổi", ko: "연로한 분들", ja: "高齢の方々", pos: "subj", note: "" },
+  { hm: "Cov Poj Ntsuam", en: "Widows", vi: "Những người góa phụ", ko: "과부들", ja: "やもめ（寡婦）", pos: "subj", note: "" }
+];
+
+// Register single-word theocratic items intoPACKS.hmong.lexicon so Free-Typing Checker recognizes them natively
+THEOCRATIC_TERMS_51.forEach(t => {
+  const cleanHm = t.hm.trim();
+  const key = cleanHm.toLowerCase();
+  if (!PACKS.hmong.lexicon.some(x => x.w.toLowerCase() === key)) {
+    PACKS.hmong.lexicon.push({
+      w: cleanHm,
+      role: t.pos || "obj",
+      en: t.en,
+      enOrig: t.en,
+      vi: t.vi,
+      ko: t.ko,
+      ja: t.ja,
+      tone: "theocratic term",
+      toneOrig: "theocratic term",
+      toneVi: "thuật ngữ thần quyền",
+      toneKo: "신권 용어",
+      toneJa: "神権用語"
+    });
+  }
+});
+
+function renderTheocraticTable() {
+  const tbody = document.getElementById("theoTableBody");
+  if (!tbody) return;
+  const q = (document.getElementById("theoSearchInput")?.value || "").trim().toLowerCase();
+  const lang = typeof uiLang !== "undefined" ? uiLang : "en";
+  const addLbl = lang === "vi" ? "+ Thêm vào Từ Của Tôi" : (lang === "ko" ? "+ 내 단어장에 추가" : (lang === "ja" ? "+ マイ単語に追加" : "+ Add to My Words"));
+  const addedLbl = lang === "vi" ? "✓ Đã lưu" : (lang === "ko" ? "✓ 저장됨" : (lang === "ja" ? "✓ 追加済み" : "✓ Saved"));
+  const savedSet = new Set(customWords.map(w => (w.hmong || "").trim().toLowerCase()));
+
+  const rows = THEOCRATIC_TERMS_51.filter(item => {
+    if (!q) return true;
+    return (
+      item.hm.toLowerCase().includes(q) ||
+      item.en.toLowerCase().includes(q) ||
+      item.vi.toLowerCase().includes(q) ||
+      item.ko.toLowerCase().includes(q) ||
+      item.ja.toLowerCase().includes(q) ||
+      (item.note && item.note.toLowerCase().includes(q))
+    );
+  });
+
+  tbody.innerHTML = rows.map((item, idx) => {
+    const cleanHm = item.hm.trim();
+    const isSaved = savedSet.has(cleanHm.toLowerCase());
+    return `<tr>
+      <td>${idx + 1}</td>
+      <td><a href="./Hmong_Flashcards.html?lang=${encodeURIComponent(lang)}${activeStudentCode ? '&code=' + encodeURIComponent(activeStudentCode) : ''}&word=${encodeURIComponent(cleanHm)}" title="View Visual Flashcard for ${cleanHm}" style="color:var(--accent);text-decoration:underline;font-weight:700;">🃏 <code>${cleanHm}</code></a></td>
+      <td>${item.en}</td>
+      <td>${item.vi}</td>
+      <td>${item.ko}<br><span style="color:var(--muted);font-size:0.84rem;">${item.ja}</span></td>
+      <td style="font-size:0.84rem;color:var(--muted);">${item.note || item.pos}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+        <a href="./Hmong_Flashcards.html?lang=${encodeURIComponent(lang)}${activeStudentCode ? '&code=' + encodeURIComponent(activeStudentCode) : ''}&word=${encodeURIComponent(cleanHm)}" style="background:#eef4fa;color:var(--accent);border:1px solid #cbd5e1;padding:4px 8px;border-radius:6px;font-size:0.76rem;font-weight:700;text-decoration:none;">🃏 Card</a>
+        <button type="button" class="${isSaved ? 'secondary' : ''}" style="padding:4px 9px;font-size:0.78rem;" data-theo-idx="${THEOCRATIC_TERMS_51.indexOf(item)}">
+          ${isSaved ? addedLbl : addLbl}
+        </button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("button[data-theo-idx]").forEach(btn => {
+    btn.onclick = async () => {
+      const item = THEOCRATIC_TERMS_51[Number(btn.getAttribute("data-theo-idx"))];
+      if (!item) return;
+      customWords = mergeWordLists(customWords, [{
+        hmong: item.hm.trim(),
+        en: item.en,
+        vi: item.vi,
+        ko: item.ko,
+        ja: item.ja,
+        pos: item.pos || "obj"
+      }]);
+      saveCustomWordsLocal();
+      renderCustomWordsUI();
+      renderTheocraticTable();
+      if (activeStudentCode) await pushWordsToCloud();
+    };
+  });
+}
+
+const theoSearchEl = document.getElementById("theoSearchInput");
+if (theoSearchEl) {
+  theoSearchEl.oninput = () => renderTheocraticTable();
+}
+
+const addAllTheoBtn = document.getElementById("addAllTheoBtn");
+if (addAllTheoBtn) {
+  addAllTheoBtn.onclick = async () => {
+    const allItems = THEOCRATIC_TERMS_51.map(item => ({
+      hmong: item.hm.trim(),
+      en: item.en,
+      vi: item.vi,
+      ko: item.ko,
+      ja: item.ja,
+      pos: item.pos || "obj"
+    }));
+    customWords = mergeWordLists(customWords, allItems);
+    saveCustomWordsLocal();
+    renderCustomWordsUI();
+    renderTheocraticTable();
+    if (activeStudentCode) await pushWordsToCloud();
+  };
+}
+
+// Wrap saveStats, renderMatrix, diagnoseSentence, loadChallenge, renderTiles, and setUILang for 'ja'
+const prevSaveStats = saveStats;
+saveStats = function() {
+  prevSaveStats();
+  if (typeof uiLang !== "undefined" && uiLang === "ja") {
+    document.getElementById("scoreDisplay").textContent = `正解数: ${stats.solved} | 連続正解: ${stats.streak}`;
+  }
+};
+
+const prevRenderMatrix = renderMatrix;
+renderMatrix = function() {
+  prevRenderMatrix();
+  if (currentLang === "hmong" && typeof uiLang !== "undefined" && uiLang === "ja") {
+    const slots = PACKS.hmong.slots;
+    const hmParts = [];
+    const glossParts = [];
+    slots.forEach((col, cIdx) => {
+      const pick = col.items[matrixSelections[cIdx]] || col.items[0];
+      if (pick.hm) {
+        hmParts.push(pick.hm);
+        glossParts.push(pick.ja || pick.en);
+      }
+    });
+    const isQuestion = hmParts.includes("puas");
+    document.getElementById("matrixOutputEn").textContent = "語順構造（直訳）: " + glossParts.join(" + ") + (isQuestion ? "？" : "");
+  }
+};
+
+const prevDiagnose = diagnoseSentence;
+diagnoseSentence = function(inputStr, targetItem) {
+  const res = prevDiagnose(inputStr, targetItem);
+  if (typeof uiLang !== "undefined" && uiLang === "ja") {
+    if (res.title === "Empty Sentence") {
+      res.title = "文が入力されていません";
+      res.msg = "チェックする前に、単語タイルを選択するかモン語の文を入力してください。";
+    } else if (res.title.includes("Exact Match")) {
+      res.title = "Zoo heev! 完全一致・文法も完璧です！";
+      if (targetItem) {
+        res.msg = `作成した文 <strong>"${targetItem.hm.join(" ")}"</strong> の意味は <em>"${targetItem.ja || targetItem.en}"</em> です。`;
+      }
+    } else if (res.title.includes("Right Words, Word-Order")) {
+      res.title = "単語は正しいですが、語順の調整が必要です";
+      res.msg = "モン語では疑問助詞 <code>puas</code> と否定語 <code>tsis</code> は必ず動詞の<strong>直前</strong>に置きます！公式: <code>" + (targetItem ? targetItem.formula : "") + "</code>";
+    } else if (res.title.includes("Tone Sandhi") || res.title.includes("Classifier Tone Change")) {
+      res.title = "類別詞の声調連濁ルール (Sandhi): tus → tug";
+      res.msg = "文の構造は素晴らしいです！数字 <code>ib, ob, peb</code> (1, 2, 3) の後ろでは類別詞 <code>tus</code> が <strong><code>tug</code></strong> に変わります（例: <code>ib tug phooj ywg</code>）。";
+    } else if (res.title.includes("Tone / Spelling Check")) {
+      res.title = res.title.replace("Tone / Spelling Check on", "声調・スペルの確認:");
+      res.msg = res.msg
+        .replace("Almost there! You wrote", "もう少しです！入力された語:")
+        .replace("instead of", "→ 正しい語:")
+        .replace("In White Hmong RPA, the final consonant marks the tone and changes the meaning.", "白モン語 (RPA) では語末の子音が声調を表し、単語の意味を変えます。");
+    } else if (res.title.includes("Negation 'tsis' Goes Before")) {
+      res.title = "語順エラー: 否定語 'tsis' は動詞の前に置きます";
+      res.msg = "モン語では否定語 <code>tsis</code>（〜ない）は必ず動詞の<strong>直前</strong>に置きます。";
+    } else if (res.title.includes("Question Particle 'puas' Goes Before")) {
+      res.title = "語順エラー: 疑問助詞 'puas' は動詞の前に置きます";
+      res.msg = "はい/いいえ疑問文では、<code>puas</code> は常に本動詞の<strong>直前</strong>に置きます。";
+    } else if (res.title.includes("Don't Combine 'puas' with Content Question Words")) {
+      res.title = "疑問文ルール: 疑問詞の質問には 'puas' を併用しません";
+      res.msg = "<code>puas</code> は「はい/いいえ」の質問専用です。<em>何</em> (<code>dab tsi</code>)、<em>どこ</em> (<code>qhov twg</code>)、<em>誰</em> (<code>leej twg</code>) を尋ねる時は <code>puas</code> を外してください！";
+    } else if (res.title.includes("Possible Tone or Spelling Typo")) {
+      res.title = res.title.replace("Possible Tone or Spelling Typo:", "声調またはスペルの入力ミスの可能性:");
+      res.msg = res.msg
+        .replace("Did you mean", "もしかして次の単語ですか:")
+        .replace("Check the vowel or final tone letter.", "母音の綴りまたは語末の声調文字を確認してください。");
+    } else if (res.title.includes("Unrecognized Word:")) {
+      res.title = res.title.replace("Unrecognized Word:", "未登録の単語:");
+      res.msg = "基本単語帳にない単語です。コースで学んだ新しい単語や神権用語なら、下の<strong>マイ単語帳</strong>または<strong>神権用語51語リスト</strong>から追加できます！";
+    } else if (res.title.includes("Incomplete Sentence")) {
+      res.title = "不完全な文（動詞がありません）";
+      res.msg = "完全なモン語の文には動作や状態を表す動詞（例: <code>nyob, mus, kawm, hais, paub, pab</code>）が必要です。";
+    } else if (res.title === "Grammatically Valid Sentence!") {
+      res.title = "文法的に正しいモン語の文です！";
+      res.msg = "入力された文は白モン語 (RPA) のSVO語順と文法ルールに正しく合致しています！";
+    }
+  }
+  return res;
+};
+
+const prevLoadChallenge = loadChallenge;
+loadChallenge = function() {
+  prevLoadChallenge();
+  if (typeof uiLang !== "undefined" && uiLang === "ja") {
+    const list = getFilteredSentences();
+    const item = list[currentIdx] || list[0];
+    if (!item) return;
+    document.getElementById("tilePatternLabel").textContent = `文型: ${item.cat.toUpperCase()}`;
+    document.getElementById("tileFormula").textContent = `公式: ${item.formula}`;
+    document.getElementById("typePatternLabel").textContent = `翻訳チャレンジ (${item.cat.toUpperCase()})`;
+    document.getElementById("typeFormula").textContent = `公式: ${item.formula}`;
+  }
+};
+
+const prevRenderTiles = renderTiles;
+renderTiles = function() {
+  prevRenderTiles();
+  if (typeof uiLang !== "undefined" && uiLang === "ja" && selectedTiles.length === 0) {
+    const well = document.getElementById("sentenceWell");
+    if (well) {
+      well.innerHTML = `<span class="well-placeholder">下の単語タイルを順番にタップして文を組み立ててください…</span>`;
+    }
+  }
+};
+
+const prevSetUILang = setUILang;
+setUILang = function(rawLang) {
+  const lang = (rawLang === "vi" || rawLang === "ko" || rawLang === "ja") ? rawLang : "en";
+  prevSetUILang(lang === "ja" ? "en" : lang);
+  uiLang = lang;
+  localStorage.setItem("hmong_ui_lang", lang);
+
+  document.getElementById("uiBtnEn").classList.toggle("active", lang === "en");
+  document.getElementById("uiBtnVi").classList.toggle("active", lang === "vi");
+  const btnKo = document.getElementById("uiBtnKo");
+  if (btnKo) btnKo.classList.toggle("active", lang === "ko");
+  const btnJa = document.getElementById("uiBtnJa");
+  if (btnJa) btnJa.classList.toggle("active", lang === "ja");
+
+  const theoSummary = document.getElementById("theocraticRefSummary");
+  if (theoSummary) {
+    theoSummary.textContent = lang === "vi"
+      ? "📖 Bảng Từ Vựng Thần Quyền Mở Rộng (51 Thuật Ngữ — wol.jw.org/hmn)"
+      : (lang === "ko"
+          ? "📖 확장 신권 용어 참조표 (51개 핵심 용어 — wol.jw.org/hmn)"
+          : (lang === "ja"
+              ? "📖 拡張版・神権用語リファレンス（全51語 — wol.jw.org/hmn）"
+              : "📖 Expanded Theocratic Vocabulary Reference (51 Terms — wol.jw.org/hmn)"));
+  }
+  const theoIntro = document.getElementById("theocraticRefIntro");
+  if (theoIntro) {
+    theoIntro.innerHTML = lang === "vi"
+      ? "Tổng hợp từ chương trình Đọc Kinh Thánh hằng ngày &amp; bài học Tháp Canh trên <code>wol.jw.org/hmn</code> cùng thuật ngữ chuẩn tiếng Việt, Hàn, Nhật. Tìm kiếm bên dưới hoặc nhấn <strong>+ Thêm vào Từ Của Tôi</strong> để lưu vào Mã Học Viên:"
+      : (lang === "ko"
+          ? "<code>wol.jw.org/hmn</code>의 성경을 매일 검토함 및 파수대 연구 기사에서 발췌한 51개 핵심 신권 용어(베트남어·한국어·일본어 대조표)입니다. 아래에서 검색하거나 <strong>+ 내 단어장에 추가</strong>를 눌러 학생 코드에 저장하세요:"
+          : (lang === "ja"
+              ? "<code>wol.jw.org/hmn</code> の「聖書を毎日調べる」や「ものみの塔」研究記事からまとめた神権用語51語（英語・ベトナム語・韓国語・日本語対照表）です。検索または<strong>+ マイ単語に追加</strong>をクリックして受講生コードに保存できます:"
+              : "Compiled from recent Daily Bible Reading &amp; Watchtower study articles on <code>wol.jw.org/hmn</code> with standard Vietnamese, Korean, and Japanese theocratic equivalents. Filter below or click <strong>+ Add to My Words</strong> to save any term to your Student Code:"));
+  }
+  const addAllBtn = document.getElementById("addAllTheoBtn");
+  if (addAllBtn) {
+    addAllBtn.textContent = lang === "vi"
+      ? "+ Thêm Tất Cả 51 Thuật Ngữ"
+      : (lang === "ko"
+          ? "+ 51개 신권 용어 전체 추가"
+          : (lang === "ja"
+              ? "+ 51語すべてをマイ単語に追加"
+              : "+ Add All 51 Terms to My Words"));
+  }
+
+  if (lang === "ja") {
+    document.getElementById("backHubLink").textContent = "← 練習ツール・ハブに戻る";
+    document.querySelector("h1").textContent = "多機能・モン語文生成＆文法診断ツール";
+    document.querySelector(".subtitle").textContent = "白モン語 (RPA) 文組み立て＆リアルタイム文法・声調チェッカー — 10日間コース練習スイート";
+    const resetBtn = document.getElementById("resetStatsBtn");
+    if (resetBtn) resetBtn.textContent = "リセット";
+    const langPackLabel = document.getElementById("langPackLabel");
+    if (langPackLabel) langPackLabel.textContent = "言語パック:";
+    const lessonPatternLabel = document.getElementById("lessonPatternLabel");
+    if (lessonPatternLabel) lessonPatternLabel.textContent = "学習文型:";
+
+    PACKS.hmong.lexicon.forEach(item => {
+      item.en = item.ja || item.enOrig;
+      item.tone = item.toneJa || item.toneOrig;
+    });
+    PACKS.hmong.sentences.forEach(s => {
+      s.en = s.ja || s.enOrig;
+      s.formula = s.formulaJa || s.formulaOrig;
+      s.hint = s.hintJa || s.hintOrig;
+    });
+    PACKS.hmong.slots.forEach(col => {
+      col.title = col.titleJa || col.titleOrig;
+      col.items.forEach(it => {
+        it.en = it.ja || it.enOrig;
+      });
+    });
+
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    if (tabBtns.length === 3) {
+      tabBtns[0].textContent = "1. 単語タイル文組み立て";
+      tabBtns[1].textContent = "2. 自由入力＆文法チェッカー";
+      tabBtns[2].textContent = "3. 6スロット文生成マトリックス";
+    }
+
+    const mode1Title = document.getElementById("mode1Title");
+    if (mode1Title) mode1Title.textContent = "単語タイル文組み立てビルダー";
+    const mode1Desc = document.getElementById("mode1Desc");
+    if (mode1Desc) mode1Desc.textContent = "単語タイルを正しいモン語語順（SVO）でタップして目標の文を完成させましょう。声調や助詞が異なるダミータイルに注意してください！";
+    const yourSentenceLabel = document.getElementById("yourSentenceLabel");
+    if (yourSentenceLabel) yourSentenceLabel.textContent = "組み立てた文:";
+    const wordBankLabel = document.getElementById("wordBankLabel");
+    if (wordBankLabel) wordBankLabel.textContent = "単語バンク（タップして追加）:";
+
+    const mode2Title = document.getElementById("mode2Title");
+    if (mode2Title) mode2Title.textContent = "自由入力・文法＆声調チェッカー";
+    const mode2Desc = document.getElementById("mode2Desc");
+    if (mode2Desc) mode2Desc.innerHTML = "下の課題文のモン語訳を入力するか、<strong>自分で作った任意のモン語の文を入力</strong>して、語順・声調文字・類別詞が正しいか診断できます。";
+    const quickExamplesLabel = document.getElementById("quickExamplesLabel");
+    if (quickExamplesLabel) quickExamplesLabel.textContent = "クイックテスト例（タップで自動入力）:";
+
+    const mode3Title = document.getElementById("mode3Title");
+    if (mode3Title) mode3Title.textContent = "6スロット文生成マトリックス";
+    const mode3Desc = document.getElementById("mode3Desc");
+    if (mode3Desc) mode3Desc.textContent = "各列から1つずつ項目を選んで何百通りもの正しいモン語の文を生成し、文スロットのつながりを確認しましょう。";
+    const liveMatrixLabel = document.getElementById("liveMatrixLabel");
+    if (liveMatrixLabel) liveMatrixLabel.textContent = "リアルタイム生成文";
+
+    document.getElementById("sendMatrixToCheckerBtn").textContent = "自由入力チェッカーへ送る";
+    document.getElementById("randomMatrixBtn").textContent = "ランダム選択";
+    document.getElementById("checkTilesBtn").textContent = "文をチェック";
+    document.getElementById("clearTilesBtn").textContent = "クリア";
+    document.getElementById("hintTilesBtn").textContent = "ヒントを表示";
+    document.getElementById("nextTilesBtn").textContent = "次の課題 →";
+    document.getElementById("checkFreeBtn").textContent = "課題文の翻訳をチェック";
+    document.getElementById("checkFreeAnyBtn").textContent = "自由文の文法を診断";
+    document.getElementById("newTypePromptBtn").textContent = "次の課題 →";
+    document.getElementById("freeInput").placeholder = "モン語の文を入力してください（例: Koj puas nyob zoo または Kuv xav kawm lus Hmoob）…";
+
+    const syncTitle = document.getElementById("syncBarTitle");
+    if (syncTitle) syncTitle.innerHTML = "<span>☁️ 受講生コード＆マイ単語帳クラウド同期</span>";
+    const codeInput = document.getElementById("studentCodeInput");
+    if (codeInput) codeInput.placeholder = "コードを入力 (例: HMOOB-01)";
+    const connectBtn = document.getElementById("connectCodeBtn");
+    if (connectBtn) connectBtn.textContent = "受講生コードを接続 / 読込";
+    const syncSubnote = document.getElementById("syncBarSubnote");
+    if (syncSubnote) syncSubnote.textContent = "個人の受講生コード（例: HMOOB-01）を入力すると、ブラウザをリセットしたり端末を変えてもマイ単語帳が安全に保持されます。";
+    const vocabSummary = document.getElementById("vocabBuilderSummary");
+    if (vocabSummary) vocabSummary.textContent = "コース文法早見表 ＆ マイ単語帳ビルダー（クリックで開閉）";
+    const vocabIntro = document.getElementById("vocabBuilderIntro");
+    if (vocabIntro) vocabIntro.textContent = "10日間コースで毎日学んだ新しい単語を追加すると、自由入力チェッカーが自動認識し、受講生コードに保存されます:";
+    const newWordHm = document.getElementById("newWordHm");
+    if (newWordHm) newWordHm.placeholder = "モン語の単語 (例: phooj ywg)";
+    const newWordEn = document.getElementById("newWordEn");
+    if (newWordEn) newWordEn.placeholder = "日本語 / 英語の意味 (例: 友達 / friend)";
+    const roleSelect = document.getElementById("newWordRole");
+    if (roleSelect && roleSelect.options.length === 5) {
+      roleSelect.options[0].textContent = "主語 / 代名詞";
+      roleSelect.options[1].textContent = "動詞";
+      roleSelect.options[2].textContent = "目的語 / 名詞";
+      roleSelect.options[3].textContent = "場所";
+      roleSelect.options[4].textContent = "形容詞 / 副詞";
+    }
+    const addWordBtn = document.getElementById("addWordBtn");
+    if (addWordBtn) addWordBtn.textContent = "単語を追加";
+    const syncNowBtn = document.getElementById("syncNowBtn");
+    if (syncNowBtn) syncNowBtn.textContent = "☁️ 今すぐ同期";
+    const exportBtn = document.getElementById("exportWordsBtn");
+    if (exportBtn) exportBtn.textContent = "⬇ バックアップ出力 (.json)";
+    const importBtn = document.getElementById("importWordsBtn");
+    if (importBtn) importBtn.textContent = "⬆ バックアップ読込 (.json)";
+
+    const refTbl = document.getElementById("refTable");
+    if (refTbl && REF_TABLE_HTML.ja) refTbl.innerHTML = REF_TABLE_HTML.ja;
+    const diagBox = document.getElementById("diagNoteBox");
+    if (diagBox && DIAG_NOTE_HTML.ja) diagBox.innerHTML = DIAG_NOTE_HTML.ja;
+    const catSel = document.getElementById("categorySelect");
+    if (catSel && CAT_OPTIONS.ja && catSel.options.length === CAT_OPTIONS.ja.length) {
+      CAT_OPTIONS.ja.forEach((txt, idx) => { catSel.options[idx].textContent = txt; });
+    }
+
+    saveStats();
+    syncCustomWordsIntoLexicon();
+    renderCustomWordsUI();
+    loadChallenge();
+    renderMatrix();
+  }
+  renderTheocraticTable();
+};
+
+const urlParams = new URLSearchParams(window.location.search);
+const urlLang = urlParams.get("lang");
+const urlCode = urlParams.get("code");
+
+loadCustomWordsLocal(urlCode ? normalizeStudentCode(urlCode) : activeStudentCode);
+
+if (urlLang === "vi" || urlLang === "ko" || urlLang === "ja" || urlLang === "en") {
+  setUILang(urlLang);
+} else {
+  setUILang(uiLang);
+}
+
+if (urlCode && /^[A-Za-z0-9-]{3,24}$/.test(urlCode.trim())) {
+  connectStudentCode(normalizeStudentCode(urlCode), false);
+} else if (activeStudentCode) {
+  connectStudentCode(activeStudentCode, true);
+}
+
+</script>
+</body>
+</html>
