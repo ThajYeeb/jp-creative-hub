@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trusted colleagues — J.P. Creative Hub</title>
+  <meta name="description" content="Independent colleagues we trust for languages beyond English and Hmong. A goodwill referral, not a J.P. Creative Hub service." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --ink: #3E5734;
+      --muted: #5c6e52;
+      --line: #d5ddd0;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Outfit", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      letter-spacing: 0.01em;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 7vw;
+      position: sticky;
+      top: 0;
+      background: rgba(247, 246, 243, 0.9);
+      backdrop-filter: blur(10px);
+      z-index: 2;
+    }
+    .mark {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    nav { display: flex; gap: 28px; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .hero { padding: 12vh 7vw 6vh; }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(3.2rem, 7vw, 5.6rem);
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    h1 em { font-style: italic; font-weight: 400; }
+    .lede {
+      max-width: 36rem;
+      margin: 28px 0 0;
+      font-size: 1.08rem;
+    }
+    .colleague {
+      padding: 8vh 7vw 2.25rem;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: 28px 40px;
+      max-width: 1100px;
+    }
+    .colleague h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0 0 10px;
+      overflow-wrap: break-word;
+    }
+    .keep { white-space: nowrap; }
+    .who {
+      margin: 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .note {
+      margin: 0 0 1.35em;
+      max-width: 34rem;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.35rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .note p { margin: 0; }
+    .work, .place { margin: 0 0 0.7em; max-width: 36rem; }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.75rem;
+      margin: 1.15em 0 0;
+    }
+    .links a {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 3px;
+      overflow-wrap: anywhere;
+    }
+    .links a:hover,
+    .links a:focus-visible { border-bottom-color: var(--ink); }
+    .links a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .disclaimer {
+      margin: 0;
+      padding: 0 7vw 9vh;
+      max-width: 46rem;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    footer {
+      padding: 28px 7vw 40px;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+    @media (max-width: 800px) {
+      .colleague { grid-template-columns: 1fr; gap: 18px; }
+    }
+    .foot-mark{display:inline-flex;align-items:center;gap:10px}
+    .foot-mark img{height:18px;width:auto;opacity:.75}
+    nav a[aria-current="page"] { border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+    footer a[aria-current="page"] { border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+    .menu { display: none; position: relative; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .menu summary { list-style: none; cursor: pointer; padding: 6px 0; border-bottom: 1px solid var(--ink); }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu[open] summary { border-color: transparent; }
+    .menu nav { display: flex; flex-direction: column; gap: 16px; position: absolute; right: 0; top: 40px; background: var(--bg); border: 1px solid var(--line); padding: 20px 24px; min-width: 160px; }
+    .more { display: inline-block; margin-top: 40px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.75rem; }
+    @media (max-width: 800px) { header > nav { display: none; } .menu { display: block; } }
+
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1a1f1a; --ink: #ece9e1; --muted: #b9b6ad; --accent: #9db58f; --line: #2c352b; }
+      header { background: rgba(26, 31, 26, 0.9); }
+      .eyebrow, .num { color: var(--accent); }
+      h1 em { color: var(--accent); }
+      .lede, .service p { color: var(--muted); }
+      .cta { color: var(--accent); border-color: var(--accent); }
+      a:hover, a:focus-visible, nav a:hover { color: var(--accent); }
+      .phone:hover, .mail:hover, .phone:focus-visible, .mail:focus-visible { border-color: var(--accent); }
+      .links a:hover, .links a:focus-visible { border-bottom-color: var(--accent); }
+      .links a:focus-visible { outline-color: var(--accent); }
+      input:focus, textarea:focus { border-color: var(--accent); }
+      input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.7; }
+      button { background: var(--accent); color: #1a1f1a; }
+      button:hover, button:focus-visible { background: #b3c8a6; }
+      .menu summary { border-color: var(--accent); }
+      .foot-mark img { opacity: .9; }
+    }
+    footer{flex-wrap:wrap;gap:16px 28px;align-items:center}
+    .foot-right{display:inline-flex;align-items:center;gap:18px;flex-wrap:wrap}
+    .foot-social{display:inline-flex;align-items:center;gap:12px}
+    .foot-social a{display:inline-flex;color:inherit;opacity:.6;transition:opacity .2s}
+    .foot-social a:hover,.foot-social a:focus-visible{opacity:1}
+    .foot-social svg{width:18px;height:18px;display:block}
+  </style>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body>
+  <header>
+    <a class="mark" href="index.html">J.P. Creative Hub</a>
+    <nav aria-label="Main">
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav aria-label="Main">
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </details>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Trusted colleagues</p>
+      <h1>Known, and<br /><em>recommended.</em></h1>
+      <p class="lede">Independent colleagues we know and trust for languages beyond English and Hmong. They are not J.P. Creative Hub services.</p>
+    </section>
+
+    <article class="colleague">
+      <div>
+        <h2>Rorke Translation and Interpreting <span class="keep">Co., Ltd.</span></h2>
+        <p class="who">David Rorke</p>
+      </div>
+      <div>
+        <blockquote class="note">
+          <p>A true wordsmith and a master of his craft. His translation and editing are work we trust.</p>
+        </blockquote>
+        <p class="work">English ⇄ French ⇄ Vietnamese translation and copy editing</p>
+        <p class="place">Hanoi, Vietnam</p>
+        <p class="links">
+          <a href="mailto:dgrorke@gmail.com">dgrorke@gmail.com</a>
+          <a href="tel:+84909478688">+84 909 478 688</a>
+        </p>
+      </div>
+    </article>
+    <p class="disclaimer">We share these referrals as a courtesy and receive no fee or other benefit for them. Each colleague is an independent business. Any engagement, pricing, and work is solely between you and them, and J.P. Creative Hub LLC is not responsible for their services. Please contact them directly.</p>
+  </main>
+
+  <footer>
+    <span class="foot-mark"><picture><source srcset="assets/jpch-mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/jpch-mark.svg" alt="" aria-hidden="true"></picture>J.P. Creative Hub LLC · HIPAA-compliant intake &amp; scheduling</span>
+    <span class="foot-right"><span><a href="colleagues.html" aria-current="page">Colleagues</a> · <a href="privacy.html">Privacy</a> · Juan Carlos · Pang</span><span class="foot-social"><a href="https://x.com/jpcreativehub" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L7.4 4H5.4l12.3 16z"/></svg></a><a href="https://www.facebook.com/profile.php?id=61565968130196" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a><a href="https://www.linkedin.com/company/j-p-creative-hub/" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg></a></span></span>
+  </footer>
+</body>
+</html>
