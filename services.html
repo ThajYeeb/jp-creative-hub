@@ -183,7 +183,58 @@
     .details { margin: 18px 0 14px; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: max-content 1fr; gap: 8px 22px; max-width: 560px; }
     .details dt { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink); }
     .details dd { margin: 0; color: var(--ink); }
-    @media (max-width: 520px) { .details { grid-template-columns: 1fr; gap: 2px; } .details dd + dt { margin-top: 10px; } }
+    .service .privacy-note {
+      margin: 28px 0 2px;
+      padding: 18px 0 2px 18px;
+      border-top: 1px solid var(--line);
+      border-left: 2px solid var(--ink);
+      max-width: 36rem;
+    }
+    .service .privacy-note h4 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.4rem, 2.5vw, 1.6rem);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .service .privacy-note p {
+      margin: 0 0 16px;
+      max-width: none;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+    .service .privacy-note ul { list-style: none; margin: 0; padding: 0; }
+    .service .privacy-note li {
+      position: relative;
+      margin: 0;
+      padding: 9px 0 9px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+    .service .privacy-note li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.15em;
+      width: 7px;
+      height: 1px;
+      background: var(--ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      .service .privacy-note { border-left-color: var(--accent); }
+      .service .privacy-note p,
+      .service .privacy-note li { color: var(--muted); }
+      .service .privacy-note li::before { background: var(--accent); }
+    }
+    @media (max-width: 520px) {
+      .details { grid-template-columns: 1fr; gap: 2px; }
+      .details dd + dt { margin-top: 10px; }
+      .service .privacy-note { margin-top: 22px; padding: 16px 0 0 14px; }
+      .service .privacy-note li { padding: 8px 0 8px 14px; }
+    }
     @media (prefers-color-scheme: dark) { .details dt { color: var(--accent); } .details dd { color: var(--muted); } }
     footer{flex-wrap:wrap;gap:16px 28px;align-items:center}
     .foot-right{display:inline-flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -310,7 +361,17 @@
             <dd>Medical · Legal · Educational</dd>
             <dt>Methods</dt>
             <dd>Over-the-phone (OPI) and video remote (VRI) are preferred. In person, depending on availability and location.</dd>
-          </dl><p>Spanish can be accommodated on request.</p></div>
+          </dl><p>Spanish can be accommodated on request.</p>
+          <aside class="privacy-note" aria-labelledby="privacy-note-title">
+            <h4 id="privacy-note-title">Your privacy matters to us</h4>
+            <p>Medical interpreting means hearing things that are deeply personal, and we treat every session that way. We work as a HIPAA business associate for the healthcare organizations we serve, and we're glad to sign a Business Associate Agreement with yours.</p>
+            <ul>
+              <li>We never record phone or video sessions, and we don't keep notes, screenshots, or chat logs after a session ends.</li>
+              <li>We hear and share only what's needed to interpret.</li>
+              <li>We interpret from a private space on password-protected devices.</li>
+              <li>If something ever goes wrong, we let your organization know right away.</li>
+            </ul>
+          </aside></div>
       </article>
       <article class="service" id="translation">
         <span class="num">02</span>
@@ -350,7 +411,7 @@
   </main>
 
   <footer>
-    <span class="foot-mark"><picture><source srcset="assets/jpch-mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/jpch-mark.svg" alt="" aria-hidden="true"></picture>J.P. Creative Hub LLC · HIPAA-compliant intake &amp; scheduling</span>
+    <span class="foot-mark"><picture><source srcset="assets/jpch-mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/jpch-mark.svg" alt="" aria-hidden="true"></picture>J.P. Creative Hub LLC · Confidential intake &amp; scheduling</span>
     <span class="foot-right"><span><a href="colleagues.html">Colleagues</a> · <a href="privacy.html">Privacy</a> · Juan Carlos · Pang</span><span class="foot-social"><a href="https://x.com/jpcreativehub" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L7.4 4H5.4l12.3 16z"/></svg></a><a href="https://www.facebook.com/profile.php?id=61565968130196" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg></a><a href="https://www.linkedin.com/company/j-p-creative-hub/" target="_blank" rel="noopener" aria-label="J.P. Creative Hub on LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg></a></span></span>
   </footer>
 </body>
