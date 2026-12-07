@@ -26,21 +26,46 @@ function toDate(s) {
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-async function sendConfirmation(env, f) {
-  // Auto-reply via Resend. Skips quietly if RESEND_API_KEY is not configured.
-  if (!env.RESEND_API_KEY) return 'skipped';
+// Sign-off keeps the Gmail signature bar and PHI note. The name line is the
+// brand, in the same serif, linking to the site. The next line is only the phone.
+const SIGNATURE_TEXT =
+  'J.P. Creative Hub <https://jpcreativehub.com>\n' +
+  '916.318.5507\n\n' +
+  'Please do not include protected health information in email.\n';
+const SIGNATURE_HTML =
+  '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">' +
+  '<tr><td style="border-left:1px solid #8a9a82;padding:2px 0 2px 14px;font-weight:normal;font-style:normal;">' +
+  '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.2;letter-spacing:0.05em;font-weight:normal;font-style:normal;">' +
+  '<a href="https://jpcreativehub.com" style="font-family:Georgia,serif;font-size:16px;line-height:1.2;color:#3E5734;letter-spacing:0.05em;text-decoration:none;font-weight:normal;font-style:normal;">J.P. Creative Hub</a>' +
+  '</div>' +
+  '<div style="padding:5px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;letter-spacing:0.03em;font-weight:normal;font-style:normal;">' +
+  '<a href="tel:+19163185507" style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.03em;color:#3E5734;text-decoration:none;font-weight:normal;font-style:normal;">916.318.5507</a>' +
+  '</div>' +
+  '</td></tr>' +
+  '<tr><td style="padding:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.4;color:#8a9a82;font-weight:normal;font-style:normal;">Please do not include protected health information in email.</td></tr>' +
+  '</table>';
+
+function confirmationMessage(f) {
   const phrase = f.service ? 'your request for ' + f.service : 'your request';
   const text =
     `Hi ${f.name},\n\n` +
     `Thank you for reaching out to J.P. Creative Hub! We received ${phrase} and will get back to you soon, usually within one business day.\n\n` +
     `If your request is urgent, please call us at (916) 318-5507.\n\n` +
-    `Warmly,\nJC and Pang\nJ.P. Creative Hub\ninfo@jpcreativehub.com | jpcreativehub.com\n`;
+    `Warmly,\n` +
+    SIGNATURE_TEXT;
   const html =
     `<p>Hi ${esc(f.name)},</p>` +
     `<p>Thank you for reaching out to J.P. Creative Hub! We received ${esc(phrase)} and will get back to you soon, usually within one business day.</p>` +
     `<p>If your request is urgent, please call us at <a href="tel:+19163185507">(916) 318-5507</a>.</p>` +
-    `<p>Warmly,<br>JC and Pang<br>J.P. Creative Hub<br>` +
-    `<a href="mailto:info@jpcreativehub.com">info@jpcreativehub.com</a> | <a href="https://jpcreativehub.com">jpcreativehub.com</a></p>`;
+    `<p style="margin:0 0 8px;">Warmly,</p>` +
+    SIGNATURE_HTML;
+  return { text, html };
+}
+
+async function sendConfirmation(env, f) {
+  // Auto-reply via Resend. Skips quietly if RESEND_API_KEY is not configured.
+  if (!env.RESEND_API_KEY) return 'skipped';
+  const { text, html } = confirmationMessage(f);
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
