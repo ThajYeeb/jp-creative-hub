@@ -26,16 +26,16 @@ function toDate(s) {
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Sign-off matches the Gmail signatures. The name stays "JC and Pang" because
-// this auto-reply already uses it; neither personal title applies to both.
+// Sign-off matches the Gmail signatures. The name stays "JC & Pang" because
+// this auto-reply already uses both names; neither personal title applies to both.
 const SIGNATURE_TEXT =
-  'JC and Pang\n' +
+  'JC & Pang\n' +
   'J.P. Creative Hub <https://jpcreativehub.com> | 916.318.5507\n\n' +
   'Please do not include protected health information in email.\n';
 const SIGNATURE_HTML =
   '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">' +
   '<tr><td style="border-left:1px solid #8a9a82;padding:2px 0 2px 14px;font-weight:normal;font-style:normal;">' +
-  '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.2;color:#3E5734;letter-spacing:0.05em;font-weight:normal;font-style:normal;">JC and Pang</div>' +
+  '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.2;color:#3E5734;letter-spacing:0.05em;font-weight:normal;font-style:normal;">JC &amp; Pang</div>' +
   '<div style="padding:5px 0 0;font-family:Georgia,serif;font-size:12px;line-height:1.3;font-weight:normal;font-style:normal;">' +
   '<a href="https://jpcreativehub.com" style="color:#3E5734;text-decoration:none;font-weight:normal;font-style:normal;">J.P. Creative Hub</a>' +
   '<span style="color:#b9c6b1;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:normal;font-style:normal;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>' +
