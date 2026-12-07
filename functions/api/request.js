@@ -26,22 +26,21 @@ function toDate(s) {
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Sign-off matches the Gmail signatures. The name stays "JC & Pang" because
-// this auto-reply already uses both names; neither personal title applies to both.
+// Sign-off keeps the Gmail signature bar and PHI note. The name line is the
+// brand, in the same serif, linking to the site. The next line is only the phone.
 const SIGNATURE_TEXT =
-  'JC & Pang\n' +
-  'J.P. Creative Hub <https://jpcreativehub.com> | 916.318.5507\n\n' +
+  'J.P. Creative Hub <https://jpcreativehub.com>\n' +
+  '916.318.5507\n\n' +
   'Please do not include protected health information in email.\n';
 const SIGNATURE_HTML =
   '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">' +
   '<tr><td style="border-left:1px solid #8a9a82;padding:2px 0 2px 14px;font-weight:normal;font-style:normal;">' +
-  '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.2;color:#3E5734;letter-spacing:0.05em;font-weight:normal;font-style:normal;">JC &amp; Pang</div>' +
-  '<div style="padding:5px 0 0;font-family:Georgia,serif;font-size:12px;line-height:1.3;font-weight:normal;font-style:normal;">' +
-  '<a href="https://jpcreativehub.com" style="color:#3E5734;text-decoration:none;font-weight:normal;font-style:normal;">J.P. Creative Hub</a>' +
-  '<span style="color:#b9c6b1;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:normal;font-style:normal;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>' +
-  '<span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.03em;font-weight:normal;font-style:normal;">' +
-  '<a href="tel:+19163185507" style="color:#3E5734;text-decoration:none;font-weight:normal;font-style:normal;">916.318.5507</a>' +
-  '</span></div>' +
+  '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.2;letter-spacing:0.05em;font-weight:normal;font-style:normal;">' +
+  '<a href="https://jpcreativehub.com" style="font-family:Georgia,serif;font-size:16px;line-height:1.2;color:#3E5734;letter-spacing:0.05em;text-decoration:none;font-weight:normal;font-style:normal;">J.P. Creative Hub</a>' +
+  '</div>' +
+  '<div style="padding:5px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;letter-spacing:0.03em;font-weight:normal;font-style:normal;">' +
+  '<a href="tel:+19163185507" style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.03em;color:#3E5734;text-decoration:none;font-weight:normal;font-style:normal;">916.318.5507</a>' +
+  '</div>' +
   '</td></tr>' +
   '<tr><td style="padding:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.4;color:#8a9a82;font-weight:normal;font-style:normal;">Please do not include protected health information in email.</td></tr>' +
   '</table>';
