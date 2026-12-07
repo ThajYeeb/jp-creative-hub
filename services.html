@@ -184,8 +184,8 @@
     .details dt { font-family: var(--serif); font-style: italic; font-size: 1.05rem; color: var(--ink); }
     .details dd { margin: 0; color: var(--ink); }
     .service .privacy-note {
-      margin: 28px 0 2px;
-      padding: calc(18px + 1.25rem) 0 2px 18px;
+      margin: 28px 0 13px;
+      padding: 1.25rem 0 0 18px;
       border-top: 1px solid var(--line);
       border-left: 2px solid transparent;
       max-width: 36rem;
@@ -196,7 +196,7 @@
       position: absolute;
       left: -2px;
       top: 1.25rem;
-      bottom: 0;
+      bottom: 0.2rem;
       width: 2px;
       background: var(--ink);
     }
@@ -204,9 +204,9 @@
       font-family: var(--serif);
       font-weight: 400;
       font-size: clamp(1.4rem, 2.5vw, 1.6rem);
-      line-height: 1.2;
+      line-height: 1;
       letter-spacing: -0.01em;
-      margin: 0 0 12px;
+      margin: -0.2em 0 12px;
       color: var(--ink);
     }
     .service .privacy-note p {
@@ -224,6 +224,7 @@
       font-size: 0.95rem;
       line-height: 1.55;
     }
+    .service .privacy-note li:last-child { padding-bottom: 0; }
     .service .privacy-note li::before {
       content: "";
       position: absolute;
@@ -242,7 +243,7 @@
     @media (max-width: 520px) {
       .details { grid-template-columns: 1fr; gap: 2px; }
       .details dd + dt { margin-top: 10px; }
-      .service .privacy-note { margin-top: 22px; padding: calc(16px + 1.25rem) 0 0 14px; }
+      .service .privacy-note { margin-top: 22px; margin-bottom: 10px; padding: 1.25rem 0 0 14px; }
       .service .privacy-note li { padding: 8px 0 8px 14px; }
     }
     @media (prefers-color-scheme: dark) { .details dt { color: var(--accent); } .details dd { color: var(--muted); } }
