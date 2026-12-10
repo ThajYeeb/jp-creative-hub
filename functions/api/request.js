@@ -45,18 +45,23 @@ const SIGNATURE_HTML =
   '<tr><td style="padding:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.4;color:#8a9a82;font-weight:normal;font-style:normal;">Please do not include protected health information in email.</td></tr>' +
   '</table>';
 
+const CONFIRMATION_SUBJECT = 'We received your request \u2013 J.P. Creative Hub';
+const URGENT_ADDRESS = 'requests@secure.jpcreativehub.com';
+const URGENT_MAILTO = 'mailto:' + URGENT_ADDRESS + '?subject=' + encodeURIComponent('URGENT: ' + CONFIRMATION_SUBJECT);
+
 function confirmationMessage(f) {
   const phrase = f.service ? 'your request for ' + f.service : 'your request';
   const text =
     `Hi ${f.name},\n\n` +
     `Thank you for reaching out to J.P. Creative Hub! We received ${phrase} and will get back to you soon, usually within one business day.\n\n` +
-    `If your request is urgent, please call us at (916) 318-5507.\n\n` +
+    `If your request is urgent, reply to this email with URGENT at the start of the subject line.\n` +
+    `Mark as urgent: ${URGENT_ADDRESS}\n\n` +
     `Warmly,\n` +
     SIGNATURE_TEXT;
   const html =
     `<p>Hi ${esc(f.name)},</p>` +
     `<p>Thank you for reaching out to J.P. Creative Hub! We received ${esc(phrase)} and will get back to you soon, usually within one business day.</p>` +
-    `<p>If your request is urgent, please call us at <a href="tel:+19163185507">(916) 318-5507</a>.</p>` +
+    `<p>If your request is urgent, tap <a href="${URGENT_MAILTO}" style="color:#3E5734;font-size:13px;text-decoration:underline;font-weight:normal;font-style:normal;">Mark as urgent</a> to send us a reply flagged URGENT.</p>` +
     `<p style="margin:0 0 8px;">Warmly,</p>` +
     SIGNATURE_HTML;
   return { text, html };
@@ -73,8 +78,8 @@ async function sendConfirmation(env, f) {
       body: JSON.stringify({
         from: 'J.P. Creative Hub <info@jpcreativehub.com>',
         to: [f.email],
-        reply_to: 'info@jpcreativehub.com',
-        subject: 'We received your request \u2013 J.P. Creative Hub',
+        reply_to: URGENT_ADDRESS,
+        subject: CONFIRMATION_SUBJECT,
         text,
         html,
       }),
