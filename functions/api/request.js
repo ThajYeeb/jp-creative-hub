@@ -61,8 +61,7 @@ function confirmationMessage(f) {
   const html =
     `<p>Hi ${esc(f.name)},</p>` +
     `<p>Thank you for reaching out to J.P. Creative Hub! We received ${esc(phrase)} and will get back to you soon, usually within one business day.</p>` +
-    `<p>If your request is urgent, reply to this email with URGENT at the start of the subject line. ` +
-    `<a href="${URGENT_MAILTO}" style="color:#3E5734;font-size:13px;text-decoration:underline;font-weight:normal;font-style:normal;">Mark as urgent</a></p>` +
+    `<p>If your request is urgent, tap <a href="${URGENT_MAILTO}" style="color:#3E5734;font-size:13px;text-decoration:underline;font-weight:normal;font-style:normal;">Mark as urgent</a> to send us a reply flagged URGENT.</p>` +
     `<p style="margin:0 0 8px;">Warmly,</p>` +
     SIGNATURE_HTML;
   return { text, html };
